@@ -24,10 +24,10 @@ const { posted, duplicates } = await repo.postEntries(bookId, entries, lastCompl
 const journal = await repo.getEntries(bookId, { fromDate: '2026-11-01T00:00:00Z' });
 ```
 
-`createInMemoryRepository()` returns the same interface without a database. One difference
-today: the PostgreSQL `getEntries` applies only the `fromDate` and `toDate` filters and ignores
-`fromLedger`, `toLedger`, `accountCode` and `wallet`, which the in-memory version applies
-(issue 44).
+`createInMemoryRepository()` returns the same interface without a database. Both repositories
+support inclusive date and ledger ranges, account code, and wallet filters. Ledger ranges exclude
+entries without a source position. Account and wallet filters match anywhere in an entry and
+return all of its lines, so a filtered entry still balances.
 
 ## Guarantees
 

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { amount, NATIVE_ASSET, reverseEntry, type JournalEntry } from '@stellarbooks/core';
 import { Pool } from 'pg';
 import { describe, expect, it } from 'vitest';
-import { createPostgresRepository, runMigrations } from '../src/index.js';
+import { createInMemoryRepository, createPostgresRepository, runMigrations } from '../src/index.js';
 
 const connectionString = process.env['STELLARBOOKS_TEST_DATABASE_URL'] ?? '';
 
@@ -35,7 +35,7 @@ describe.skipIf(connectionString === '')('PostgreSQL posting checkpoints', () =>
           eventIndex: 0,
         },
         lines: [
-          { account: '1000', amount: amount(NATIVE_ASSET, 1n) },
+          { account: '1000', amount: amount(NATIVE_ASSET, 1n), wallet: 'wallet-a' },
           { account: '3000', amount: amount(NATIVE_ASSET, -1n) },
         ],
       };
@@ -81,6 +81,29 @@ describe.skipIf(connectionString === '')('PostgreSQL posting checkpoints', () =>
       const journal = await repo.getEntries(bookId);
       expect(journal[0]?.source).toEqual(entry.source);
       expect(journal[1]?.reverses).toBe(entry.postingKey);
+      const memory = createInMemoryRepository();
+      await memory.postEntries(bookId, [entry, reversal]);
+      const matchingFilters = [
+        { fromLedger: 100, toLedger: 100 },
+        { accountCode: '3000', wallet: 'wallet-a', fromLedger: 100 },
+      ];
+      for (const options of matchingFilters) {
+        const expected = await memory.getEntries(bookId, options);
+        expect(expected).toHaveLength(1);
+        const actual = await repo.getEntries(bookId, options);
+        expect(actual.map(({ postingKey, lines }) => ({ postingKey, lines }))).toEqual(
+          expected.map(({ postingKey, lines }) => ({ postingKey, lines })),
+        );
+      }
+      for (const options of [
+        { fromLedger: 101 },
+        { toLedger: 99 },
+        { accountCode: 'missing' },
+        { wallet: 'missing' },
+      ]) {
+        expect(await repo.getEntries(bookId, options)).toEqual([]);
+        expect(await memory.getEntries(bookId, options)).toEqual([]);
+      }
     } finally {
       try {
         await pool.end();

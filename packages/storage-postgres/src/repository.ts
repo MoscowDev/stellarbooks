@@ -360,6 +360,26 @@ export function createPostgresRepository(pool: Pool): JournalRepository {
         params.push(opts.toDate);
         conditions.push(`e.entry_date <= $${params.length}`);
       }
+      if (opts.fromLedger !== undefined) {
+        params.push(opts.fromLedger);
+        conditions.push(`(e.source_position->>'ledger')::numeric >= $${params.length}`);
+      }
+      if (opts.toLedger !== undefined) {
+        params.push(opts.toLedger);
+        conditions.push(`(e.source_position->>'ledger')::numeric <= $${params.length}`);
+      }
+      if (opts.accountCode !== undefined) {
+        params.push(opts.accountCode);
+        conditions.push(
+          `EXISTS (SELECT 1 FROM journal_line WHERE entry_id = e.id AND account_code = $${params.length})`,
+        );
+      }
+      if (opts.wallet !== undefined) {
+        params.push(opts.wallet);
+        conditions.push(
+          `EXISTS (SELECT 1 FROM journal_line WHERE entry_id = e.id AND wallet = $${params.length})`,
+        );
+      }
 
       const sql = `
         SELECT e.id, e.posting_key, e.source_key, e.entry_date, e.description,
