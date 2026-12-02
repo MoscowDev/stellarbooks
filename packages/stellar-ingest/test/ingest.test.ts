@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { Networks, xdr } from '@stellar/stellar-sdk';
 import { describe, expect, it } from 'vitest';
-import { freelancerTemplate, mapEvents } from '@stellarbooks/core';
+import { freelancerTemplate, mapEvents, NATIVE_ASSET } from '@stellarbooks/core';
 import { SYNTHETIC_CASES } from '../../../fixtures/data/synthetic-cases.js';
 import {
   decodeNativePayment,
@@ -13,34 +13,70 @@ import {
   normalizeAsset,
 } from '../src/index.js';
 
-it('posts independently specified payment and fee lines from the captured XDR', () => {
+it('posts the expected journal from both perspectives of the captured XLM payment', () => {
   const fixture = JSON.parse(
     readFileSync(new URL('../../../fixtures/data/testnet-ledger.json', import.meta.url), 'utf8'),
   ) as { ledger: { metadataXdr: string } };
   const metadata = fixture.ledger.metadataXdr;
   const payment = decodeNativePayment(metadata, 'testnet', Networks.TESTNET, 6);
-  const trackedWallets = new Set(['GDXLZDZE6MZ2VRUZALNXXDYVFOES7DUIOOVLGRYGXK7EVIBXTXRYRQFG']);
+  const sender = 'GDXLZDZE6MZ2VRUZALNXXDYVFOES7DUIOOVLGRYGXK7EVIBXTXRYRQFG';
+  const recipient = 'GC22XZWWC4ILTDFSUQIZLMU2I2MCZY2GW2ZONOQEAAXDLGZTI6LNSHOZ';
+  const txKey =
+    'chain/testnet/5796891/b8cc23e5dda517fb07281feabf6369273ab0fd189c63cccabf46fa53954892ca';
   const { chart, ruleSet } = freelancerTemplate();
-  const { entries, failures, unmatched } = mapEvents(
-    extractEvents(payment, trackedWallets),
-    ruleSet,
-    {
-      chart,
-      trackedWallets,
-    },
-  );
-  expect(failures).toEqual([]);
-  expect(unmatched).toEqual([]);
-  expect(
-    entries.map(({ lines }) => lines.map(({ account, amount }) => [account, amount.units])),
-  ).toEqual([
+  const journalFor = (wallet: string) => {
+    const trackedWallets = new Set([wallet]);
+    const { entries, failures, unmatched } = mapEvents(
+      extractEvents(payment, trackedWallets),
+      ruleSet,
+      {
+        chart,
+        trackedWallets,
+      },
+    );
+    expect(failures).toEqual([]);
+    expect(unmatched).toEqual([]);
+    return entries.map(({ sourceKey, postingKey, lines }) => [
+      sourceKey,
+      postingKey,
+      lines.map(({ account, amount, wallet, counterparty }) => [
+        account,
+        amount.asset,
+        amount.units,
+        wallet,
+        counterparty,
+      ]),
+    ]);
+  };
+  const fee = txKey + '/fee/-/0/fee';
+  const outbound = txKey + '/operation/0/0/transfer-out';
+  const inbound = txKey + '/operation/0/1/transfer-in';
+  expect(journalFor(sender)).toEqual([
     [
-      ['6900', 100n],
-      ['1100', -100n],
+      fee,
+      fee + '@1',
+      [
+        ['6900', NATIVE_ASSET, 100n, undefined, undefined],
+        ['1100', NATIVE_ASSET, -100n, sender, undefined],
+      ],
     ],
     [
-      ['6100', 10000000n],
-      ['1100', -10000000n],
+      outbound,
+      outbound + '@1',
+      [
+        ['6100', NATIVE_ASSET, 10000000n, undefined, recipient],
+        ['1100', NATIVE_ASSET, -10000000n, sender, recipient],
+      ],
+    ],
+  ]);
+  expect(journalFor(recipient)).toEqual([
+    [
+      inbound,
+      inbound + '@1',
+      [
+        ['1100', NATIVE_ASSET, 10000000n, recipient, sender],
+        ['4100', NATIVE_ASSET, -10000000n, undefined, sender],
+      ],
     ],
   ]);
   expect(() => decodeNativePayment(metadata, 'testnet', Networks.TESTNET, 1)).toThrow(
