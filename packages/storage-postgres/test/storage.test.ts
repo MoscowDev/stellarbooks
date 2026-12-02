@@ -43,6 +43,24 @@ describe('storage-postgres in-memory repository', () => {
     expect(fetched).toHaveLength(1);
   });
 
+  it('rolls back the batch when a replay changes either balanced line by one unit', async () => {
+    const repo = createInMemoryRepository();
+    await repo.postEntries(1, [sampleEntry], 100);
+    const changed = {
+      ...sampleEntry,
+      lines: sampleEntry.lines.map((line) => ({
+        ...line,
+        amount: amount(NATIVE_ASSET, (line.amount.units * 101n) / 100n),
+      })),
+    };
+    const newEntry = { ...sampleEntry, postingKey: 'manual/new', sourceKey: 'manual/new' };
+    await expect(repo.postEntries(1, [newEntry, changed], 101)).rejects.toThrow(
+      'Replay changed journal entry',
+    );
+    expect(await repo.getEntries(1)).toEqual([sampleEntry]);
+    expect(await repo.getCheckpoint(1)).toBe(100);
+  });
+
   it('filters entries by date, account, and wallet', async () => {
     const repo = createInMemoryRepository();
     await repo.postEntries(1, [sampleEntry]);

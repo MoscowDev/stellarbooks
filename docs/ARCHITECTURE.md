@@ -60,10 +60,8 @@ LedgerSource ──► decodeLedger ──► classifyTransaction ──► mapE
 - The same ledger data and rule-set version always produce identical events and journal entries,
   including posting keys. `mapEvents` sorts events by source position, so its output does not depend
   on input order (property-tested).
-- Posting is idempotent: the repository skips an entry whose posting key already exists in the
-  book, so replaying a ledger range posts nothing twice. It does not compare content, so a replay
-  with changed content under the same key is ignored (issue 45). Posting keys are unique within
-  each book.
+- Posting keys are unique within each book. A replay with matching content is counted as a
+  duplicate, and a replay with changed content aborts the batch.
 - Suspense entries are numbered from the transaction's own data, so their keys do not change when
   the set of tracked wallets changes (ADR-0011).
 - A checkpoint posted with a batch commits atomically with it; older checkpoints are ignored. The

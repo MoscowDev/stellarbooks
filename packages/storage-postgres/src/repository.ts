@@ -3,9 +3,11 @@
  *
  * @module
  */
+import { createHash } from 'node:crypto';
 import {
   amount,
   assetId,
+  canonicalEntryJson,
   isUtcTimestamp,
   parseAssetId,
   type AssetId,
@@ -52,6 +54,17 @@ interface JournalRow {
   note: string | null;
 }
 
+function contentHash(entry: JournalEntry): string {
+  const date = new Date(entry.date).toISOString();
+  return createHash('sha256')
+    .update(canonicalEntryJson({ ...entry, date }))
+    .digest('hex');
+}
+
+function requireSameContent(postingKey: string, previous: string, incoming: string): void {
+  if (previous !== incoming) throw new Error(`Replay changed journal entry "${postingKey}"`);
+}
+
 export interface PostResult {
   /** Count of newly posted entries. */
   readonly posted: number;
@@ -77,7 +90,7 @@ export interface GetEntriesOptions {
 export interface JournalRepository {
   /**
    * Posts journal entries idempotently. If an entry with the same posting key
-   * already exists in the book, it is silently ignored. A supplied checkpoint
+   * already exists in the book, the content must match. A supplied checkpoint
    * advances atomically with the batch. The caller must establish ledger completeness.
    */
   postEntries(
@@ -117,7 +130,7 @@ export interface JournalRepository {
  */
 export function createInMemoryRepository(): JournalRepository {
   const entriesByBook = new Map<number, JournalEntry[]>();
-  const postedKeysByBook = new Map<number, Set<string>>();
+  const hashesByBook = new Map<number, Map<string, string>>();
   const checkpoints = new Map<number, number>();
   const assets = new Set<string>();
   const closedPeriods = new Map<number, { name: string; endDate: string }[]>();
@@ -134,10 +147,13 @@ export function createInMemoryRepository(): JournalRepository {
       let duplicates = 0;
 
       const bookEntries = [...(entriesByBook.get(bookId) ?? [])];
-      const seenKeys = new Set(postedKeysByBook.get(bookId));
+      const hashes = new Map(hashesByBook.get(bookId));
 
       for (const entry of entries) {
-        if (seenKeys.has(entry.postingKey)) {
+        const hash = contentHash(entry);
+        const previous = hashes.get(entry.postingKey);
+        if (previous !== undefined) {
+          requireSameContent(entry.postingKey, previous, hash);
           duplicates++;
           continue;
         }
@@ -150,13 +166,13 @@ export function createInMemoryRepository(): JournalRepository {
           }
         }
 
-        seenKeys.add(entry.postingKey);
-        bookEntries.push(entry);
+        hashes.set(entry.postingKey, hash);
+        bookEntries.push(structuredClone(entry));
         posted++;
       }
 
       entriesByBook.set(bookId, bookEntries);
-      postedKeysByBook.set(bookId, seenKeys);
+      hashesByBook.set(bookId, hashes);
       if (checkpoint !== undefined && checkpoint > (checkpoints.get(bookId) ?? 0)) {
         checkpoints.set(bookId, checkpoint);
       }
@@ -168,27 +184,29 @@ export function createInMemoryRepository(): JournalRepository {
       const fromMs = opts.fromDate ? Date.parse(opts.fromDate) : undefined;
       const toMs = opts.toDate ? Date.parse(opts.toDate) : undefined;
 
-      return list.filter((e) => {
-        const entryMs = Date.parse(e.date);
-        if (fromMs !== undefined && entryMs < fromMs) return false;
-        if (toMs !== undefined && entryMs > toMs) return false;
-        if (opts.fromLedger !== undefined && (!e.source || e.source.ledger < opts.fromLedger))
-          return false;
-        if (opts.toLedger !== undefined && (!e.source || e.source.ledger > opts.toLedger))
-          return false;
+      return list
+        .filter((e) => {
+          const entryMs = Date.parse(e.date);
+          if (fromMs !== undefined && entryMs < fromMs) return false;
+          if (toMs !== undefined && entryMs > toMs) return false;
+          if (opts.fromLedger !== undefined && (!e.source || e.source.ledger < opts.fromLedger))
+            return false;
+          if (opts.toLedger !== undefined && (!e.source || e.source.ledger > opts.toLedger))
+            return false;
 
-        if (opts.accountCode !== undefined) {
-          const hasAccount = e.lines.some((l) => l.account === opts.accountCode);
-          if (!hasAccount) return false;
-        }
+          if (opts.accountCode !== undefined) {
+            const hasAccount = e.lines.some((l) => l.account === opts.accountCode);
+            if (!hasAccount) return false;
+          }
 
-        if (opts.wallet !== undefined) {
-          const hasWallet = e.lines.some((l) => l.wallet === opts.wallet);
-          if (!hasWallet) return false;
-        }
+          if (opts.wallet !== undefined) {
+            const hasWallet = e.lines.some((l) => l.wallet === opts.wallet);
+            if (!hasWallet) return false;
+          }
 
-        return true;
-      });
+          return true;
+        })
+        .map((entry) => structuredClone(entry));
     },
 
     async getCheckpoint(bookId: number): Promise<number | null> {
@@ -308,12 +326,21 @@ export function createPostgresRepository(pool: Pool): JournalRepository {
 
         for (const entry of entries) {
           // Check if already posted
-          const existing = await client.query(
-            'SELECT id FROM journal_entry WHERE book_id = $1 AND posting_key = $2',
+          const hash = contentHash(entry);
+          const existing = await client.query<{ id: string; content_hash: string | null }>(
+            'SELECT id, content_hash FROM journal_entry WHERE book_id = $1 AND posting_key = $2',
             [bookId, entry.postingKey],
           );
 
-          if (existing.rowCount && existing.rowCount > 0) {
+          const previous = existing.rows[0];
+          if (previous !== undefined) {
+            let storedHash = previous.content_hash;
+            if (storedHash === null) {
+              const [stored] = await readEntries(client, ['e.id = $1'], [previous.id]);
+              if (stored === undefined) throw new Error('Stored journal entry has no lines');
+              storedHash = contentHash(stored);
+            }
+            requireSameContent(entry.postingKey, storedHash, hash);
             duplicates++;
             continue;
           }
@@ -350,8 +377,8 @@ export function createPostgresRepository(pool: Pool): JournalRepository {
           const res = await client.query<{ id: string }>(
             `INSERT INTO journal_entry (
               book_id, posting_key, source_key, entry_date, description, rule_id, rule_set_version,
-              meta, source_position, reverses_entry_id
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+              meta, source_position, reverses_entry_id, content_hash
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
             RETURNING id`,
             [
               bookId,
@@ -364,6 +391,7 @@ export function createPostgresRepository(pool: Pool): JournalRepository {
               entry.meta ? JSON.stringify(entry.meta) : null,
               entry.source === undefined ? null : JSON.stringify(entry.source),
               reversesId,
+              hash,
             ],
           );
 

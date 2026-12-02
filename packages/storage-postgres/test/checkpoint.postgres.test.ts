@@ -96,6 +96,17 @@ describe.skipIf(connectionString === '')('PostgreSQL posting checkpoints', () =>
         duplicates: 0,
       });
       expect(await repo.postEntries(secondBookId, [entry])).toEqual({ posted: 0, duplicates: 1 });
+      const changed = {
+        ...entry,
+        lines: [
+          { account: '1000', amount: amount(NATIVE_ASSET, 2n), wallet: 'wallet-a' },
+          { account: '3000', amount: amount(NATIVE_ASSET, -2n) },
+        ],
+      };
+      await expect(repo.postEntries(bookId, [changed], 101)).rejects.toThrow(
+        'Replay changed journal entry',
+      );
+      expect(await repo.getCheckpoint(bookId)).toBe(100);
       const memory = createInMemoryRepository();
       await memory.postEntries(bookId, [entry, reversal]);
       const matchingFilters = [

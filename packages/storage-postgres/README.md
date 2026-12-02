@@ -43,9 +43,10 @@ so they hold even for writes that bypass the repository:
 
 The repository adds:
 
-- **Idempotent posting:** an entry whose posting key already exists in the same book is skipped
-  and counted in `duplicates`. Content is not compared (issue 45). Concurrent posters to one book
-  are serialized by a book lock.
+- **Idempotent posting:** a replay with the same posting key and content is counted in
+  `duplicates`. If the content differs, the batch fails and the checkpoint stays unchanged.
+  Older entries are compared against their stored lines and metadata. Concurrent posters to one
+  book are serialized by a book lock.
 - **Period cutoffs** (below), checked when posting through the repository.
 
 ## Checkpoints
