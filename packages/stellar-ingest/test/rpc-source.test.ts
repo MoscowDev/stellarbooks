@@ -68,6 +68,45 @@ it('refuses an RPC server on a different network', async () => {
   expect(getLedgers).not.toHaveBeenCalled();
 });
 
+it('reports a gap after yielding the contiguous first page', async () => {
+  mockNetwork();
+  const { ledger } = fixture;
+  const page = {
+    latestLedger: ledger.sequence + 2,
+    latestLedgerCloseTime: Number(ledger.ledgerCloseTime),
+    oldestLedger: ledger.sequence,
+    oldestLedgerCloseTime: Number(ledger.ledgerCloseTime),
+    cursor: 'first-page',
+  };
+  const getLedgers = vi
+    .spyOn(rpc.Server.prototype, 'getLedgers')
+    .mockResolvedValueOnce({
+      ...page,
+      ledgers: [
+        {
+          hash: ledger.hash,
+          sequence: ledger.sequence,
+          ledgerCloseTime: ledger.ledgerCloseTime,
+          headerXdr: {} as xdr.LedgerHeaderHistoryEntry,
+          metadataXdr: xdr.LedgerCloseMeta.fromXdr(ledger.metadataXdr, 'base64'),
+        },
+      ],
+    })
+    .mockResolvedValueOnce({
+      ...page,
+      ledgers: [{ sequence: ledger.sequence + 2 } as rpc.Api.GetLedgersResponse['ledgers'][number]],
+    });
+  const records = source().ledgers(ledger.sequence)[Symbol.asyncIterator]();
+  await expect(records.next()).resolves.toMatchObject({ value: { sequence: ledger.sequence } });
+  await expect(records.next()).rejects.toThrow(
+    `Expected ledger ${String(ledger.sequence + 1)}, received ${String(ledger.sequence + 2)}`,
+  );
+  expect(getLedgers).toHaveBeenNthCalledWith(2, {
+    startLedger: ledger.sequence + 1,
+    pagination: { limit: 2 },
+  });
+});
+
 it('decodes a real ledger served through getLedgers', async () => {
   mockNetwork();
   const { ledger } = fixture;
