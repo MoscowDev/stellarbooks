@@ -22,6 +22,9 @@ for await (const ledger of source.ledgers(start, end)) {
 `getLedgers`, and rejects gaps, ranges beyond the RPC tip, and RPC fields that disagree with the
 close metadata. Plain RPC keeps only recent history; see [ADR-0003](../../docs/adr/0003-ingestion-source.md).
 
+Every page must begin at the next requested sequence. A response beginning before or after that
+sequence fails before metadata decoding, with both the expected and received numbers in the error.
+
 `decodeLedger(metadata, network, networkPassphrase)` decodes every transaction in one ledger: fee
 payer (outer source for fee-bumps), `feeCharged`, success, memo, operations with details, and the
 balance deltas of every account and trustline. It checks that the fee payer's fee changes net to

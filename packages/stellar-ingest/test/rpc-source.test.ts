@@ -26,6 +26,21 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+it.each([99, 101])('rejects first ledger %i when ledger 100 was requested', async (sequence) => {
+  mockNetwork();
+  vi.spyOn(rpc.Server.prototype, 'getLedgers').mockResolvedValue({
+    ledgers: [{ sequence } as rpc.Api.GetLedgersResponse['ledgers'][number]],
+    latestLedger: 105,
+    latestLedgerCloseTime: 0,
+    oldestLedger: 90,
+    oldestLedgerCloseTime: 0,
+    cursor: '',
+  });
+  await expect(source().ledgers(100, 105)[Symbol.asyncIterator]().next()).rejects.toThrow(
+    `Expected ledger 100, received ${String(sequence)}`,
+  );
+});
+
 it('rejects a truncated RPC range and a requested end beyond the provider tip', async () => {
   mockNetwork();
   vi.spyOn(rpc.Server.prototype, 'getLedgers').mockResolvedValue({
