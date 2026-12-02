@@ -22,6 +22,8 @@ it.each([
   ['examples/raw-payment.mjs', [], '"matched":true'],
   ['examples/raw-payment.mjs', ['--custom-rule'], '"ruleId":"supplier-payment"'],
   ['examples/whole-ledger.mjs', [], 'Journal wallet balances match on-chain changes: true'],
+  ['examples/account-statement.mjs', [], '"rows":[]'],
+  ['examples/report-json.mjs', [], '"units":"9007199254740993"'],
 ])(
   'runs %s %j',
   (script, args, expected) => {

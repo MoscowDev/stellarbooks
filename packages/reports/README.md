@@ -17,6 +17,10 @@ per-asset opening and closing balances. Include all earlier entries to compute o
 `toCsv(rows, columns)` with explicit column order. CSV field values support text, bigint,
 booleans, and empty values.
 
+After `pnpm build`, run `node examples/account-statement.mjs` to see two opening
+balances carry through a period with no activity. Run `node examples/report-json.mjs`
+to read a decimal-string amount above the safe integer limit back into a `bigint`.
+
 By default, `toCsv` prefixes text cells that start with `=`, `+`, `-`, `@`, a tab, a line break, or
 a full-width form of those signs with `'`, so a spreadsheet does not run attacker-supplied text such
 as a Stellar memo as a formula. Numbers, including negative bigint amounts and plain numeric text,
