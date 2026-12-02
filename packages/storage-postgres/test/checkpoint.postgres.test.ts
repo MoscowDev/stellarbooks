@@ -130,6 +130,42 @@ describe.skipIf(connectionString === '')('PostgreSQL posting checkpoints', () =>
         expect(await repo.getEntries(bookId, options)).toEqual([]);
         expect(await memory.getEntries(bookId, options)).toEqual([]);
       }
+      const legacy = {
+        ...entry,
+        postingKey: 'manual/legacy',
+        sourceKey: 'manual/legacy',
+        date: '2026-11-20T00:00:00Z',
+        lines: [
+          { account: '1000', amount: amount(NATIVE_ASSET, 1n), note: '' },
+          { account: '3000', amount: amount(NATIVE_ASSET, -1n) },
+        ],
+      };
+      const legacyClient = await pool.connect();
+      try {
+        await legacyClient.query('BEGIN');
+        const header = await legacyClient.query<{ id: string }>(
+          `INSERT INTO journal_entry (book_id, posting_key, source_key, entry_date, description, source_position)
+           VALUES ($1, $2, $2, $3, $4, $5) RETURNING id`,
+          [bookId, legacy.postingKey, legacy.date, legacy.description, legacy.source],
+        );
+        const legacyId = header.rows[0]?.id;
+        if (legacyId === undefined) throw new Error('Missing legacy entry ID');
+        await legacyClient.query(
+          `INSERT INTO journal_line (entry_id, account_code, asset_id, units, note)
+           VALUES ($1, '1000', 'native', 1, ''), ($1, '3000', 'native', -1, NULL)`,
+          [legacyId],
+        );
+        await legacyClient.query('COMMIT');
+      } catch (error) {
+        await legacyClient.query('ROLLBACK');
+        throw error;
+      } finally {
+        legacyClient.release();
+      }
+      expect(await repo.postEntries(bookId, [legacy])).toEqual({ posted: 0, duplicates: 1 });
+      await expect(
+        repo.postEntries(bookId, [{ ...legacy, description: 'Changed legacy entry' }]),
+      ).rejects.toThrow('Replay changed journal entry');
     } finally {
       try {
         await pool.end();
