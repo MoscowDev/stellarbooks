@@ -48,6 +48,13 @@ export class RpcLedgerSource implements LedgerSource {
   }
 
   async *ledgers(startLedger: number, endLedger?: number): AsyncIterable<LedgerCloseMetaRecord> {
+    if (
+      !Number.isSafeInteger(startLedger) ||
+      startLedger < 1 ||
+      (endLedger !== undefined && (!Number.isSafeInteger(endLedger) || endLedger < startLedger))
+    ) {
+      throw new RangeError('Expected an ordered range of positive ledger sequences');
+    }
     if (!this.networkChecked) {
       const { passphrase } = await this.server.getNetwork();
       if (passphrase !== this.networkPassphrase) {

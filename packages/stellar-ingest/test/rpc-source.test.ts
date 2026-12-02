@@ -26,6 +26,19 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+it.each([
+  [0, 100],
+  [100.5, 101],
+  [100, 99],
+  [100, Infinity],
+])('rejects invalid ledger range %s to %s before calling RPC', async (start, end) => {
+  const getNetwork = mockNetwork();
+  await expect(source().ledgers(start, end)[Symbol.asyncIterator]().next()).rejects.toThrow(
+    'Expected an ordered range of positive ledger sequences',
+  );
+  expect(getNetwork).not.toHaveBeenCalled();
+});
+
 it.each([99, 101])('rejects first ledger %i when ledger 100 was requested', async (sequence) => {
   mockNetwork();
   vi.spyOn(rpc.Server.prototype, 'getLedgers').mockResolvedValue({
