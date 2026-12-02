@@ -5,4 +5,4 @@
  *
  * @packageDocumentation
  */
-export {};
+export { backfill, type BackfillOptions } from './backfill.js';

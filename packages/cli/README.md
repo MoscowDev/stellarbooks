@@ -10,4 +10,9 @@ with status 2.
 From the source tree, build the workspace and run `node packages/cli/dist/bin.js demo`.
 See [the roadmap](../../docs/ROADMAP.md) for the remaining CLI workflows.
 
+The `backfill` API takes a ledger source, a journal repository, a book and a bounded ledger range.
+It resumes after the book's checkpoint and posts each ledger with its checkpoint in one operation.
+If a source skips a ledger or a rule fails to map an event, the checkpoint stays at the last
+ledger that committed successfully. Run the same range again to resume there.
+
 Licensed under MIT. See [LICENSE](../../LICENSE).
