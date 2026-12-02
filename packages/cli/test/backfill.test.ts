@@ -58,3 +58,21 @@ it('reports a missing ledger and refuses to jump past the checkpoint', async () 
   expect(await options.repository.getCheckpoint(1)).toBe(100);
   await expect(backfill({ ...options, startLedger: 102 })).rejects.toThrow('ledger 101 is next');
 });
+
+it('rejects out-of-order data before advancing the book checkpoint', async () => {
+  const options = setup();
+  const original = options.source.ledgers.bind(options.source);
+  vi.spyOn(options.source, 'ledgers').mockImplementation((start, end) => original(start + 1, end));
+  await expect(backfill(options)).rejects.toThrow('Unexpected ledger 101 while reading from 100');
+  expect(await options.repository.getCheckpoint(1)).toBeNull();
+});
+
+it('rejects a ledger from a different network before posting any entries', async () => {
+  const options = setup();
+  const post = vi.spyOn(options.repository, 'postEntries');
+  await expect(backfill({ ...options, network: 'pubnet' })).rejects.toThrow(
+    'belongs to network "testnet", expected "pubnet"',
+  );
+  expect(post).not.toHaveBeenCalled();
+  expect(await options.repository.getCheckpoint(1)).toBeNull();
+});
