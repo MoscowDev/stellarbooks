@@ -231,6 +231,60 @@ function checkPeriod(name: string, endDate: string): void {
   }
 }
 
+async function readEntries(
+  db: Pool | PoolClient,
+  conditions: readonly string[],
+  params: unknown[],
+): Promise<JournalEntry[]> {
+  const sql = `
+    SELECT e.id, e.posting_key, e.source_key, e.entry_date, e.description,
+           e.rule_id, e.rule_set_version, e.meta, e.source_position, original.posting_key AS reverses,
+           l.account_code, l.asset_id, l.units, l.wallet, l.counterparty, l.note
+    FROM journal_entry e
+    JOIN journal_line l ON l.entry_id = e.id
+    LEFT JOIN journal_entry original ON original.id = e.reverses_entry_id
+    WHERE ${conditions.join(' AND ')}
+    ORDER BY e.entry_date ASC, e.id ASC, l.id ASC
+  `;
+
+  const result = await db.query<JournalRow>(sql, params);
+  const entriesMap = new Map<string, { entry: JournalEntry; lines: JournalLine[] }>();
+
+  for (const row of result.rows) {
+    let item = entriesMap.get(row.posting_key);
+    if (!item) {
+      const entry: JournalEntry = {
+        postingKey: row.posting_key,
+        sourceKey: row.source_key,
+        date: new Date(row.entry_date).toISOString(),
+        description: row.description,
+        lines: [],
+        ...(row.rule_id !== null ? { ruleId: row.rule_id } : {}),
+        ...(row.rule_set_version !== null ? { ruleSetVersion: row.rule_set_version } : {}),
+        ...(row.meta !== null ? { meta: row.meta } : {}),
+        ...(row.source_position === null ? {} : { source: row.source_position }),
+        ...(row.reverses === null ? {} : { reverses: row.reverses }),
+      };
+      item = { entry, lines: [] };
+      entriesMap.set(row.posting_key, item);
+    }
+
+    const l: JournalLine = {
+      account: row.account_code,
+      amount: amount(assetId(parseAssetId(row.asset_id)), BigInt(row.units)),
+      ...(row.wallet !== null ? { wallet: row.wallet } : {}),
+      ...(row.counterparty !== null ? { counterparty: row.counterparty } : {}),
+      ...(row.note !== null ? { note: row.note } : {}),
+    };
+    item.lines.push(l);
+  }
+
+  return Array.from(entriesMap.values()).map((item) => ({
+    ...item.entry,
+    lines: item.lines,
+  }));
+}
+
 /**
  * Creates a PostgreSQL-backed JournalRepository.
  *
@@ -381,53 +435,7 @@ export function createPostgresRepository(pool: Pool): JournalRepository {
         );
       }
 
-      const sql = `
-        SELECT e.id, e.posting_key, e.source_key, e.entry_date, e.description,
-               e.rule_id, e.rule_set_version, e.meta, e.source_position, original.posting_key AS reverses,
-               l.account_code, l.asset_id, l.units, l.wallet, l.counterparty, l.note
-        FROM journal_entry e
-        JOIN journal_line l ON l.entry_id = e.id
-        LEFT JOIN journal_entry original ON original.id = e.reverses_entry_id
-        WHERE ${conditions.join(' AND ')}
-        ORDER BY e.entry_date ASC, e.id ASC, l.id ASC
-      `;
-
-      const result = await pool.query<JournalRow>(sql, params);
-      const entriesMap = new Map<string, { entry: JournalEntry; lines: JournalLine[] }>();
-
-      for (const row of result.rows) {
-        let item = entriesMap.get(row.posting_key);
-        if (!item) {
-          const entry: JournalEntry = {
-            postingKey: row.posting_key,
-            sourceKey: row.source_key,
-            date: new Date(row.entry_date).toISOString(),
-            description: row.description,
-            lines: [],
-            ...(row.rule_id ? { ruleId: row.rule_id } : {}),
-            ...(row.rule_set_version ? { ruleSetVersion: row.rule_set_version } : {}),
-            ...(row.meta ? { meta: row.meta } : {}),
-            ...(row.source_position === null ? {} : { source: row.source_position }),
-            ...(row.reverses === null ? {} : { reverses: row.reverses }),
-          };
-          item = { entry, lines: [] };
-          entriesMap.set(row.posting_key, item);
-        }
-
-        const l: JournalLine = {
-          account: row.account_code,
-          amount: amount(assetId(parseAssetId(row.asset_id)), BigInt(row.units)),
-          ...(row.wallet ? { wallet: row.wallet } : {}),
-          ...(row.counterparty ? { counterparty: row.counterparty } : {}),
-          ...(row.note ? { note: row.note } : {}),
-        };
-        item.lines.push(l);
-      }
-
-      return Array.from(entriesMap.values()).map((item) => ({
-        ...item.entry,
-        lines: item.lines,
-      }));
+      return readEntries(pool, conditions, params);
     },
 
     async getCheckpoint(bookId: number): Promise<number | null> {
