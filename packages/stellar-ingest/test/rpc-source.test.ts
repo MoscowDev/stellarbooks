@@ -71,7 +71,7 @@ it('refuses an RPC server on a different network', async () => {
 it('decodes a real ledger served through getLedgers', async () => {
   mockNetwork();
   const { ledger } = fixture;
-  vi.spyOn(rpc.Server.prototype, 'getLedgers').mockResolvedValue({
+  const getLedgers = vi.spyOn(rpc.Server.prototype, 'getLedgers').mockResolvedValue({
     ledgers: [
       {
         hash: ledger.hash,
@@ -94,4 +94,8 @@ it('decodes a real ledger served through getLedgers', async () => {
   expect(records).toHaveLength(1);
   expect(records[0]?.transactions).toHaveLength(25);
   expect(records[0]?.rawMetaXdr).toBe(ledger.metadataXdr);
+  expect(getLedgers).toHaveBeenCalledExactlyOnceWith({
+    startLedger: ledger.sequence,
+    pagination: { limit: 1 },
+  });
 });

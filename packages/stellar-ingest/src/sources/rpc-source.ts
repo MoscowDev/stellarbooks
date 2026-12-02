@@ -61,7 +61,12 @@ export class RpcLedgerSource implements LedgerSource {
     while (targetLedger === undefined || currentLedger <= targetLedger) {
       const response = await this.server.getLedgers({
         startLedger: currentLedger,
-        pagination: { limit: this.batchSize },
+        pagination: {
+          limit:
+            targetLedger === undefined
+              ? this.batchSize
+              : Math.min(this.batchSize, targetLedger - currentLedger + 1),
+        },
       });
 
       targetLedger ??= response.latestLedger;
