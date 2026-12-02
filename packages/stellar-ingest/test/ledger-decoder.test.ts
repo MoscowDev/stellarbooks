@@ -1,5 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { Account, MuxedAccount, Networks } from '@stellar/stellar-sdk';
+import {
+  Account,
+  FeeBumpTransaction,
+  MuxedAccount,
+  Networks,
+  TransactionBuilder,
+} from '@stellar/stellar-sdk';
 import { describe, expect, it } from 'vitest';
 import {
   amount,
@@ -15,6 +21,7 @@ import {
   decodeNativePayment,
   extractEvents,
   inspectLedgerHeader,
+  matchLedgerTransactions,
   type TransactionRecord,
 } from '../src/index.js';
 
@@ -132,6 +139,37 @@ describe('decodeLedger on captured testnet ledger 5796891', () => {
       'GAZVISCPFN5C7FIXKMONAPGXWTVCM5K3MZ2QIISGMY2NFKLCGFJ3QWDH',
     );
     expect(tx(9).feeCharged).toBe(41_509n);
+  });
+
+  it('uses the outer fee-bump hash in stable journal keys', () => {
+    const envelope = matchLedgerTransactions(META, Networks.TESTNET)[9]?.envelope;
+    if (envelope === undefined) throw new Error('Missing fee-bump envelope');
+    const signed = TransactionBuilder.fromXdr(envelope, Networks.TESTNET);
+    if (!(signed instanceof FeeBumpTransaction)) throw new Error('Expected a fee-bump envelope');
+    const outerHash = Buffer.from(signed.hash()).toString('hex');
+    const innerHash = Buffer.from(signed.innerTransaction.hash()).toString('hex');
+    expect(outerHash).not.toBe(innerHash);
+    const transaction = tx(9);
+    expect(transaction.txHash).toBe(outerHash);
+    const tracked = new Set([transaction.feePayer, signed.innerTransaction.source]);
+    const events = classifyTransaction(transaction, {
+      network: ledger.network,
+      ledger: ledger.sequence,
+      closeTime: ledger.ledgerCloseTime,
+      tracked,
+    });
+    expect(events.filter((event) => event.kind === 'fee').map((event) => event.wallet)).toEqual([
+      transaction.feePayer,
+    ]);
+    const { chart, ruleSet } = freelancerTemplate();
+    const post = () => mapEvents(events, ruleSet, { chart, trackedWallets: tracked });
+    const mapped = post();
+    expect(mapped.failures).toEqual([]);
+    expect(mapped.entries.map((entry) => entry.postingKey)).toContain(
+      `chain/testnet/5796891/${outerHash}/fee/-/0/fee@1`,
+    );
+    expect(mapped.entries.every((entry) => entry.source?.txHash === outerHash)).toBe(true);
+    expect(post().entries).toEqual(mapped.entries);
   });
 });
 

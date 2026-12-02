@@ -18,3 +18,4 @@ from the [template](0000-template.md).
 | [0009](0009-dev-tooling.md)                     | Lint, format and CI tooling; audit exception policy                      | Accepted                |
 | [0010](0010-posting-and-source-keys.md)         | Separate source keys from posting keys (refines 0006)                    | Accepted                |
 | [0011](0011-whole-ledger-decoding.md)           | Whole-ledger decoding, residual suspense and transfer event indexes      | Proposed (implemented)  |
+| [0012](0012-fee-bump-transaction-identity.md) | Use the outer fee-bump hash in journal keys | Proposed (implemented) |
