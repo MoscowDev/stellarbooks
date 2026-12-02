@@ -81,6 +81,21 @@ describe.skipIf(connectionString === '')('PostgreSQL posting checkpoints', () =>
       const journal = await repo.getEntries(bookId);
       expect(journal[0]?.source).toEqual(entry.source);
       expect(journal[1]?.reverses).toBe(entry.postingKey);
+
+      await runMigrations(pool);
+      const secondBook = await pool.query<{ id: number }>(
+        "INSERT INTO book (name, network) VALUES ('Second book', 'offline') RETURNING id",
+      );
+      const secondBookId = secondBook.rows[0]?.id;
+      if (secondBookId === undefined) throw new Error('Missing second test book');
+      await expect(repo.postEntries(secondBookId, [reversal])).rejects.toThrow(
+        'Reversal target is missing from this book',
+      );
+      expect(await repo.postEntries(secondBookId, [entry, reversal])).toEqual({
+        posted: 2,
+        duplicates: 0,
+      });
+      expect(await repo.postEntries(secondBookId, [entry])).toEqual({ posted: 0, duplicates: 1 });
       const memory = createInMemoryRepository();
       await memory.postEntries(bookId, [entry, reversal]);
       const matchingFilters = [

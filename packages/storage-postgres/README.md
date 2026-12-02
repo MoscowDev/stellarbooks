@@ -38,9 +38,8 @@ so they hold even for writes that bypass the repository:
   zero per asset, and every entry needs at least two lines.
 - **Append-only:** updates and deletes of entries, lines and events are rejected. Lines must be
   inserted in the same transaction as their entry; older entries are sealed.
-- **Unique posting keys:** a posting key can appear only once in the whole database. Keys do not
-  include a book, so two books that track the same wallet with the same rules cannot both post the
-  same chain fact yet (issue 43).
+- **Unique posting keys per book:** books can independently post the same Stellar fact, and each
+  book can store a given posting key only once.
 
 The repository adds:
 

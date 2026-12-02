@@ -62,8 +62,8 @@ LedgerSource ──► decodeLedger ──► classifyTransaction ──► mapE
   on input order (property-tested).
 - Posting is idempotent: the repository skips an entry whose posting key already exists in the
   book, so replaying a ledger range posts nothing twice. It does not compare content, so a replay
-  with changed content under the same key is ignored (issue 45). Posting keys are currently unique
-  across the whole database rather than per book (issue 43).
+  with changed content under the same key is ignored (issue 45). Posting keys are unique within
+  each book.
 - Suspense entries are numbered from the transaction's own data, so their keys do not change when
   the set of tracked wallets changes (ADR-0011).
 - A checkpoint posted with a batch commits atomically with it; older checkpoints are ignored. The
