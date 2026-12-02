@@ -24,6 +24,7 @@ it.each([
   ['examples/whole-ledger.mjs', [], 'Journal wallet balances match on-chain changes: true'],
   ['examples/account-statement.mjs', [], '"rows":[]'],
   ['examples/report-json.mjs', [], '"units":"9007199254740993"'],
+  ['examples/backfill.mjs', [], 'Backfill checkpoint: 5796891'],
 ])(
   'runs %s %j',
   (script, args, expected) => {
