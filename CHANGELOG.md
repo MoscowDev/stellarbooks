@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `@stellarbooks/reports`: a regression test for a statement period with no postings across two
+  assets, with the behaviour noted in the package README.
 - **Whole-ledger ingestion:** `decodeLedger` decodes every transaction in a ledger: fee payer
   (outer source for fee-bumps), `feeCharged`, success, memo, operations, and account and trustline
   balance deltas with their operation index. It checks that fee changes net to exactly

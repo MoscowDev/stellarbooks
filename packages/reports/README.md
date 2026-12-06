@@ -13,6 +13,8 @@ Provide entries from a single book to each report.
 
 `accountStatement(entries, accountCode, fromDate, toDate)` reports inclusive activity and
 per-asset opening and closing balances. Include all earlier entries to compute opening balances.
+An account with no postings inside the range still reports every asset it holds: the statement has
+no activity rows and each opening balance equals its closing balance.
 `toJson(report)` writes decimal strings for bigint fields. For tabular exports, call
 `toCsv(rows, columns)` with explicit column order. CSV field values support text, bigint,
 booleans, and empty values.
