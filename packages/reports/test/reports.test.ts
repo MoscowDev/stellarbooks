@@ -1,4 +1,4 @@
-import { amount, NATIVE_ASSET, type JournalEntry } from '@stellarbooks/core';
+import { amount, assetId, NATIVE_ASSET, type JournalEntry } from '@stellarbooks/core';
 import { describe, expect, it } from 'vitest';
 import {
   accountStatement,
@@ -56,6 +56,38 @@ describe('journal reports', () => {
     );
     expect(statement.rows.map(({ balance }) => balance)).toEqual([13n, 11n]);
     expect(statement.balances).toEqual([{ asset: NATIVE_ASSET, opening: 8n, closing: 11n }]);
+  });
+
+  it('carries both asset balances through a quiet period with no activity rows', () => {
+    const usdc = assetId({ kind: 'pool', poolId: 'a'.repeat(64) });
+    const quiet = accountStatement(
+      [
+        {
+          ...entry('xlm', 7n),
+          date: '2026-11-01T00:00:00Z',
+          lines: [
+            { account: '1000', amount: amount(NATIVE_ASSET, 7n) },
+            { account: '4000', amount: amount(NATIVE_ASSET, -7n) },
+          ],
+        },
+        {
+          ...entry('usdc', 11n),
+          date: '2026-11-01T00:00:00Z',
+          lines: [
+            { account: '1000', amount: amount(usdc, 11n) },
+            { account: '4000', amount: amount(usdc, -11n) },
+          ],
+        },
+      ],
+      '1000',
+      '2026-11-10T00:00:00Z',
+      '2026-11-20T00:00:00Z',
+    );
+    expect(quiet.rows).toEqual([]);
+    expect(quiet.balances).toEqual([
+      { asset: NATIVE_ASSET, opening: 7n, closing: 7n },
+      { asset: usdc, opening: 11n, closing: 11n },
+    ]);
   });
 
   it('exports exact bigint values and quotes CSV delimiters', () => {
