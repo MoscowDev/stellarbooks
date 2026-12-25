@@ -7,10 +7,11 @@ saveExact: true
 engineStrict: true
 strictPeerDependencies: true
 
-# Patched transitive versions for the development toolchain.
+# Patched transitive versions for the Stellar SDK and development tools.
 overrides:
-  'cross-spawn@>=7.0.0 <7.1.0': 7.1.0
-  'minimatch@>=7.4.0 <=11.0.7': 11.0.8
+  'axios@>=1.0.0 <1.22.0': 1.23.0
+  'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
+  'minimatch@>=7.4.0 <11.0.10': 11.0.10
 
 # TypeDoc 0.28.20 uses a matcher method removed in minimatch 11.
 patchedDependencies:
