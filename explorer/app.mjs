@@ -84,9 +84,17 @@ async function load(query, sample) {
   const controls = document.querySelectorAll('button,input');
   controls.forEach((c) => (c.disabled = true));
   try {
-    const res = await fetch('/report?' + new URLSearchParams(query));
-    if (!res.ok) throw new Error(await res.text());
-    current = await res.json();
+    if (import.meta.env?.PROD && !sample) {
+      const { watch } = await import('./watch.mjs');
+      current = await watch(query.wallet);
+    } else {
+      const res = await fetch(
+        import.meta.env?.PROD ? './' + sample + '.json' : '/report?' + new URLSearchParams(query),
+      );
+      if (!res.ok)
+        throw new Error('Unable to load report. Check the testnet address and RPC availability.');
+      current = await res.json();
+    }
     const r = current.report;
     $('#title').textContent =
       (sample ? sample + ' · Captured' : 'Live') +

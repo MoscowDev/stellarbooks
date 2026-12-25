@@ -22,7 +22,7 @@ import type {
   TransactionRecord,
 } from '../types.js';
 import { inspectLedgerHeader } from './ledger-header.js';
-import { sacTransfers } from './sac.js';
+import { tokenEvents } from './sac.js';
 import { matchLedgerTransactions } from './ledger-transactions.js';
 
 type Change = xdr.LedgerEntryChange;
@@ -271,8 +271,11 @@ export function decodeLedger(
   metadata: string | xdr.LedgerCloseMeta,
   network: string,
   networkPassphrase: string,
-  options: { sacTransfers?: boolean } = {},
+  options: { sacTransfers?: boolean; sep41Contracts?: readonly string[] } = {},
 ): LedgerCloseMetaRecord {
+  const contracts = new Set(options.sep41Contracts);
+  for (const id of contracts)
+    if (!StrKey.isValidContract(id)) throw new Error('Invalid SEP-41 contract');
   const decoded =
     typeof metadata === 'string' ? xdr.LedgerCloseMeta.fromXdr(metadata, 'base64') : metadata;
   const header = inspectLedgerHeader(decoded);
@@ -365,11 +368,18 @@ export function decodeLedger(
         operations,
         deltas,
         deltasComplete: true,
-        ...(options.sacTransfers &&
+        ...((options.sacTransfers || contracts.size > 0) &&
         successful &&
         operations.length === 1 &&
         operations[0]?.type === 'invoke_host_function'
-          ? { contractEvents: sacTransfers(processing.txApplyProcessing, networkPassphrase) }
+          ? {
+              contractEvents: tokenEvents(
+                processing.txApplyProcessing,
+                networkPassphrase,
+                contracts,
+                options.sacTransfers ?? false,
+              ),
+            }
           : {}),
       };
     },

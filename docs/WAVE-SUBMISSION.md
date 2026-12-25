@@ -1,6 +1,6 @@
 # Stellar Wave application draft
 
-StellarBooks helps Stellar developers trace payments, swaps, fees and supported Soroban transfers from a transaction hash to balanced journal entries. An unexplained change goes to suspense so that a developer can inspect it before assigning business meaning. The local explorer and TypeScript SDK use public testnet data.
+StellarBooks helps Stellar developers trace payments, swaps, fees and supported Soroban transfers from a transaction hash to balanced journal entries. An unexplained change goes to suspense so that a developer can inspect it before assigning business meaning. The [public explorer](https://moscowdev.github.io/stellarbooks/) and TypeScript SDK use public testnet data.
 
 ## Reviewer walkthrough
 
@@ -11,14 +11,14 @@ StellarBooks helps Stellar developers trace payments, swaps, fees and supported 
 
 ## Proposed contributor work
 
-The goal is to reduce unexplained activity and give developers evidence when a balance differs. These are local drafts. Each can start from the current SDK independently.
+The goal is to reduce unexplained activity and give developers evidence when a balance differs. These tasks are open on GitHub. Each can start from the current SDK independently.
 
-| Task                                                           | Scope  | Acceptance test                                                              |
-| -------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------- |
-| [SAC mint and burn](../issues-backlog/18-sac-events.md)        | High   | Match verified events to classic changes without duplicate postings          |
-| [Issued asset checks](../issues-backlog/28-reconciliation.md)  | High   | Distinguish missing trustlines, zero balances and wrong issuers              |
-| [Exception review](../issues-backlog/46-exception-review.md)   | Medium | Follow a suspense posting to its source and export the exception             |
-| [Payment reference](../issues-backlog/47-invoice-reference.md) | Medium | Match a captured payment to an explicit invoice and reject ambiguous matches |
+| Task                                                                             | Scope  | Acceptance test                                                              |
+| -------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------- |
+| [SAC mint and burn fixtures](https://github.com/MoscowDev/stellarbooks/issues/6) | High   | Match verified events to classic changes without duplicate postings          |
+| [Issued asset checks](https://github.com/MoscowDev/stellarbooks/issues/7)        | High   | Distinguish missing trustlines, zero balances and wrong issuers              |
+| [Exception review](https://github.com/MoscowDev/stellarbooks/issues/8)           | Medium | Follow a suspense posting to its source and export the exception             |
+| [Payment reference](https://github.com/MoscowDev/stellarbooks/issues/9)          | Medium | Match a captured payment to an explicit invoice and reject ambiguous matches |
 
 ## Before submission
 

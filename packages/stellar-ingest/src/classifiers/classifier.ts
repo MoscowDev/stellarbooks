@@ -489,6 +489,9 @@ export function classifyTransaction(tx: TransactionRecord, ctx: ClassifyContext)
     }
     for (const e of events) {
       if (e.kind === 'transfer') {
+        // Contract storage is outside account/trustline deltas. A compensating
+        // residual here would erase the custom token movement.
+        if (e.amount.asset.startsWith('sep41:')) continue;
         add(e.wallet, e.amount.asset, e.direction === 'in' ? -e.amount.units : e.amount.units);
       } else if (e.kind === 'exchange') {
         for (const a of e.given) add(e.wallet, a.asset, a.units);

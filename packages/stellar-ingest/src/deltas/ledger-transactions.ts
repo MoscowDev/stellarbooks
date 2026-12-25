@@ -30,7 +30,9 @@ export function matchLedgerTransactions(
   const byHash = new Map<string, xdr.TransactionEnvelope>();
   for (const envelope of envelopes) {
     const transaction = TransactionBuilder.fromXdr(envelope, networkPassphrase);
-    const hash = Buffer.from(transaction.hash()).toString('hex');
+    const hash = Array.from(transaction.hash(), (byte) => byte.toString(16).padStart(2, '0')).join(
+      '',
+    );
     if (byHash.has(hash)) throw new Error(`Duplicate transaction envelope ${hash}`);
     byHash.set(hash, envelope);
   }

@@ -27,6 +27,7 @@ jobs:
       - run: node explorer/smoke.mjs
       - run: node examples/evidence.mjs
       - run: node examples/payment-reference.mjs
+      - run: pnpm run build:pages
       - run: pnpm run docs:api
 
   postgres:

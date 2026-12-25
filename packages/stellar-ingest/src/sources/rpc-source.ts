@@ -13,6 +13,8 @@ import type { LedgerCloseMetaRecord, LedgerSource } from '../types.js';
 export interface RpcLedgerSourceOptions {
   /** Decode supported SAC transfers on successful host invocations. */
   readonly sacTransfers?: boolean;
+  /** Explicitly trusted custom token contracts for this network. */
+  readonly sep41Contracts?: readonly string[];
   /** RPC endpoint URL, e.g. "https://soroban-testnet.stellar.org". */
   readonly rpcUrl: string;
   /** Network slug, e.g. "testnet". */
@@ -40,9 +42,11 @@ export class RpcLedgerSource implements LedgerSource {
   private readonly batchSize: number;
   private networkChecked = false;
   private readonly sacTransfers: boolean;
+  private readonly sep41Contracts: readonly string[];
 
   constructor(opts: RpcLedgerSourceOptions) {
     this.sacTransfers = opts.sacTransfers ?? false;
+    this.sep41Contracts = [...(opts.sep41Contracts ?? [])];
     this.server = new rpc.Server(opts.rpcUrl, {
       timeout: opts.timeoutMs ?? 30000,
     });
@@ -110,6 +114,7 @@ export class RpcLedgerSource implements LedgerSource {
         }
         yield decodeLedger(ledgerItem.metadataXdr, this.network, this.networkPassphrase, {
           sacTransfers: this.sacTransfers,
+          sep41Contracts: this.sep41Contracts,
         });
         currentLedger = ledgerItem.sequence + 1;
       }

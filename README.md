@@ -6,10 +6,15 @@
 
 StellarBooks turns Stellar payments, swaps, fees and supported Soroban token transfers into
 balanced journal entries. Trace a transaction through the ledger, export exact amounts and
-compare journal movements with account changes. The pre-alpha TypeScript library and local
+compare journal movements with account changes. The alpha TypeScript library and browser
 explorer use public data and need no secret keys.
 
 ## Try the explorer
+
+[Launch the public explorer](https://moscowdev.github.io/stellarbooks/) · [Download the alpha packages](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.1) · [Integration examples](docs/INTEGRATIONS.md)
+
+The public build loads three captured reports. Live queries run in your browser and send your public
+account to the Stellar testnet RPC provider. For local development follow the steps below.
 
 With Node 22.13+ and pnpm 11 installed, run
 
@@ -123,7 +128,7 @@ every transaction, including failed ones.
 
 ## Current limits
 
-- **Not classified yet:** Custom SEP-41 events, mint/burn events, offer fills, path payments to another account and
+- **Not classified yet:** Offer fills, path payments to another account and
   claimable-balance claims. Unexplained account and trustline changes go to suspense. Custom
   token balances held in contract storage are outside the observed changes.
 - **Not built yet:** closing journal entries, persisted reconciliation runs and price quotes, an

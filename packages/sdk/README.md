@@ -19,7 +19,8 @@ Run `node examples/evidence.mjs` from the repository root to exercise all captur
 - `recent` accepts one to ten consecutive ledgers. Balances are movements from zero within the interval.
 - `matched` compares journal movement to changes decoded from the same metadata. An empty interval of wallet activity reports false. Check suspense separately.
 - `verifyNative(report, opening, closing)` compares XLM with two snapshots from `nativeSnapshot`. Read the first immediately before the range and the second at its end. Both must belong to the tracked wallet. Existing accounts only. RPC state is trusted and may come from the same provider.
-- Supported SAC transfers use the emitting contract's network-derived identity. Custom SEP-41 tokens and contract storage balances are outside this check.
+- SAC transfers, mint, burn and clawback use the emitting contract's network-derived identity. For custom SEP-41 tokens pass an explicit list of trusted testnet contract addresses to `capture(metadataXdr, [contractId])` or `recent(wallet, end, 5, undefined, [contractId])`. Report `eventOnly` totals separately. They have no independent contract storage observations and are excluded from `matched`. All quantities are raw minor units.
+- `matchFactoringPayout(report, invoice, txHash, escrow, asset)` returns the source and posting keys for an unambiguous LiquiVault merchant payout. Supply the decoded event from your trusted escrow. Persist matched keys in your application to prevent reusing a payment.
 - The default freelancer template is illustrative. Review business classifications and suspense before relying on a report.
 - JSON quantities are decimal strings. CSV uses the reports package's spreadsheet escaping by default.
 

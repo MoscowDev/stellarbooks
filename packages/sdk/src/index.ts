@@ -24,8 +24,11 @@ function validate(wallet: string) {
 }
 
 /** Decode a captured testnet ledger with verified SAC transfer support. */
-export function capture(metadata: string) {
-  return decodeLedger(metadata, 'testnet', Networks.TESTNET, { sacTransfers: true });
+export function capture(metadata: string, sep41Contracts: readonly string[] = []) {
+  return decodeLedger(metadata, 'testnet', Networks.TESTNET, {
+    sacTransfers: true,
+    sep41Contracts,
+  });
 }
 
 /** Calculate journal movement and compare with fee and operation changes for a contiguous interval. */
@@ -58,11 +61,16 @@ export function inspect(ledgers: readonly LedgerCloseMetaRecord[], wallet: strin
       .filter((b) => b.account === chart.system.wallets)
       .map((b) => [b.asset, b.units]),
   );
-  const movement = [...new Set([...changes.keys(), ...booked.keys()])].map((asset) => {
-    const journal = booked.get(asset) ?? 0n,
-      observed = changes.get(asset) ?? 0n;
-    return { asset, journal, observed, difference: journal - observed };
-  });
+  const eventOnly = [...booked]
+    .filter(([asset]) => asset.startsWith('sep41:'))
+    .map(([asset, journal]) => ({ asset, journal }));
+  const movement = [...new Set([...changes.keys(), ...booked.keys()])]
+    .filter((asset) => !asset.startsWith('sep41:'))
+    .map((asset) => {
+      const journal = booked.get(asset) ?? 0n,
+        observed = changes.get(asset) ?? 0n;
+      return { asset, journal, observed, difference: journal - observed };
+    });
   return {
     wallet,
     start: first.sequence,
@@ -73,6 +81,7 @@ export function inspect(ledgers: readonly LedgerCloseMetaRecord[], wallet: strin
     trial: trialBalance(entries),
     walletLedger: generalLedger(entries, chart.system.wallets).rows,
     movement,
+    eventOnly,
     suspense: entries.filter((e) => e.lines.some((l) => l.account === chart.system.suspense))
       .length,
     matched: movement.length > 0 && movement.every((m) => m.difference === 0n),
@@ -85,6 +94,7 @@ export async function recent(
   end: number,
   count = 5,
   url = 'https://soroban-testnet.stellar.org',
+  sep41Contracts: readonly string[] = [],
 ) {
   validate(wallet);
   if (
@@ -101,6 +111,7 @@ export async function recent(
     rpcUrl: url,
     timeoutMs: 12000,
     sacTransfers: true,
+    sep41Contracts,
   });
   const ledgers = [];
   for await (const ledger of source.ledgers(end - count + 1, end)) ledgers.push(ledger);
@@ -149,3 +160,4 @@ export function verifyNative(
     matched: expected === closing.units,
   };
 }
+export { matchFactoringPayout, type FactoredInvoice } from './liquivault.js';

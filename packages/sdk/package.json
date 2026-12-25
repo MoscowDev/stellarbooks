@@ -32,5 +32,9 @@
     "@stellarbooks/core": "workspace:*",
     "@stellarbooks/reports": "workspace:*",
     "@stellarbooks/stellar-ingest": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
   }
 }

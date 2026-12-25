@@ -58,6 +58,8 @@ schedule (`.github/workflows/testnet.yml`).
 
 Licensed under MIT. See [LICENSE](../../LICENSE).
 
-## Opt-in Soroban transfers
+## Opt-in Soroban token events
 
-Pass `{ sacTransfers: true }` as the fourth argument to `decodeLedger` or set the same option on `RpcLedgerSource`. Use a new book or rebuild from the start. Changing modes mid-replay can change source keys and duplicate economic activity. Successful single host invocations with v3 or v4 metadata can produce SAC transfers with four topics, a matching network-specific contract ID, positive i128 data and at least one G endpoint. Self-transfers, custom tokens, muxed data and unsupported events remain outside this decoder. Track G accounts only. Classic operations retain their own classification.
+Pass `{ sacTransfers: true, sep41Contracts: [trustedContractId] }` as the fourth argument to `decodeLedger` or set the options on `RpcLedgerSource`. Either option works independently. Start a new book or rebuild from the beginning when upgrading the decoder or changing the allowlist. Changes to decoded event order can affect posting keys.
+
+Successful single host invocations with v3 or v4 metadata support transfer, mint, burn and clawback. SAC labels must match the network-derived contract ID. Custom tokens use [SEP-41](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0041.md) topics and the configured contract ID. Amounts are positive i128 values or the i128 amount field of a symbol-keyed map. The decoder tracks base G accounts and does not attribute muxed subaccounts. Self-transfers and contract-only activity are excluded. Classic operations retain their own classification. Custom token amounts come from events alone and require a trusted emitter.
