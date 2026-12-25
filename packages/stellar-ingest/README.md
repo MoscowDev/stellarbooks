@@ -46,7 +46,7 @@ classifier cannot explain, such as Soroban token movements and offer fills, beco
 
 ## Limits
 
-Soroban contract events, offer fills, path payments to other accounts and claimable-balance claims
+Unsupported contract events, offer fills, path payments to other accounts and claimable-balance claims
 are not classified yet; their balance changes go to suspense. See
 [ACCOUNTING-RULES.md](../../docs/ACCOUNTING-RULES.md) and [Q-034](../../docs/OPEN-QUESTIONS.md).
 
@@ -57,3 +57,7 @@ public ledgers (20 by default, or `STELLARBOOKS_TESTNET_LEDGERS`). It uses no ke
 schedule (`.github/workflows/testnet.yml`).
 
 Licensed under MIT. See [LICENSE](../../LICENSE).
+
+## Opt-in Soroban transfers
+
+Pass `{ sacTransfers: true }` as the fourth argument to `decodeLedger` or set the same option on `RpcLedgerSource`. Use a new book or rebuild from the start. Changing modes mid-replay can change source keys and duplicate economic activity. Successful single host invocations with v3 or v4 metadata can produce SAC transfers with four topics, a matching network-specific contract ID, positive i128 data and at least one G endpoint. Self-transfers, custom tokens, muxed data and unsupported events remain outside this decoder. Track G accounts only. Classic operations retain their own classification.

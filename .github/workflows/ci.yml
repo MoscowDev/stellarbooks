@@ -24,6 +24,9 @@ jobs:
       - run: pnpm run lint
       - run: pnpm run format:check
       - run: pnpm run test
+      - run: node explorer/smoke.mjs
+      - run: node examples/evidence.mjs
+      - run: node examples/payment-reference.mjs
       - run: pnpm run docs:api
 
   postgres:

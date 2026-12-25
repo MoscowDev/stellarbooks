@@ -1,25 +1,11 @@
-# Compare journal and chain snapshots at one ledger
+# Compare issued asset movements with RPC trustline snapshots
 
 **Complexity** High
 
-## Context
+Extend the live XLM check in `packages/sdk/src/index.ts` for a caller-selected classic asset. Read the account and trustline at one RPC height per snapshot. Preserve the existing native API. Exclude persistence and arbitrary historical lookup.
 
-This is part of the [StellarBooks roadmap](../docs/ROADMAP.md). Reject mismatched snapshot heights and distinguish missing positions.
+## Acceptance tests
 
-## Scope
-
-Compare matching wallet and asset positions at the same ledger and persist the discrepancy report.
-
-## Where
-
-`packages/core`, `packages/stellar-ingest`, `packages/storage-postgres`
-
-## Acceptance criteria
-
-- Reject mismatched snapshot heights and distinguish missing positions.
-- Update the relevant package and mapping documentation for the behavior delivered.
-
-## Test expectations
-
-- Reconcile independently captured testnet state and inject a discrepancy.
-- Run the repository typecheck, lint, and tests.
+- Validate network, account, code, issuer and both ledger boundaries. Reject two assets sharing a code but differing in issuer.
+- Distinguish an absent trustline from a zero balance. Never claim a match for a missing observation.
+- Add recorded RPC responses, an exact match and a one-unit mismatch with signed difference. Keep routine tests offline. Document provider trust and reproducible live verification.

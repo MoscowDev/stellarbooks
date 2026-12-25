@@ -11,6 +11,8 @@ import { decodeLedger } from '../deltas/ledger-decoder.js';
 import type { LedgerCloseMetaRecord, LedgerSource } from '../types.js';
 
 export interface RpcLedgerSourceOptions {
+  /** Decode supported SAC transfers on successful host invocations. */
+  readonly sacTransfers?: boolean;
   /** RPC endpoint URL, e.g. "https://soroban-testnet.stellar.org". */
   readonly rpcUrl: string;
   /** Network slug, e.g. "testnet". */
@@ -37,8 +39,10 @@ export class RpcLedgerSource implements LedgerSource {
   private readonly networkPassphrase: string;
   private readonly batchSize: number;
   private networkChecked = false;
+  private readonly sacTransfers: boolean;
 
   constructor(opts: RpcLedgerSourceOptions) {
+    this.sacTransfers = opts.sacTransfers ?? false;
     this.server = new rpc.Server(opts.rpcUrl, {
       timeout: opts.timeoutMs ?? 30000,
     });
@@ -104,7 +108,9 @@ export class RpcLedgerSource implements LedgerSource {
             `Ledger ${String(currentLedger)} RPC fields disagree with close metadata`,
           );
         }
-        yield decodeLedger(ledgerItem.metadataXdr, this.network, this.networkPassphrase);
+        yield decodeLedger(ledgerItem.metadataXdr, this.network, this.networkPassphrase, {
+          sacTransfers: this.sacTransfers,
+        });
         currentLedger = ledgerItem.sequence + 1;
       }
     }

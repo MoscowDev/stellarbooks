@@ -69,6 +69,21 @@ importers:
         specifier: workspace:*
         version: link:../core
 
+  packages/sdk:
+    dependencies:
+      '@stellar/stellar-sdk':
+        specifier: 17.4.0
+        version: 17.4.0(debug@4.4.3)
+      '@stellarbooks/core':
+        specifier: workspace:*
+        version: link:../core
+      '@stellarbooks/reports':
+        specifier: workspace:*
+        version: link:../reports
+      '@stellarbooks/stellar-ingest':
+        specifier: workspace:*
+        version: link:../stellar-ingest
+
   packages/stellar-ingest:
     dependencies:
       '@stellar/stellar-sdk':

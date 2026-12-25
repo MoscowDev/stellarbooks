@@ -1,0 +1,36 @@
+{
+  "name": "@stellarbooks/sdk",
+  "version": "0.1.0-alpha.1",
+  "description": "Read-only Stellar ledger accounting and reconciliation",
+  "license": "MIT",
+  "homepage": "https://github.com/MoscowDev/stellarbooks/tree/main/packages/sdk#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoscowDev/stellarbooks.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/MoscowDev/stellarbooks/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0",
+    "@stellarbooks/core": "workspace:*",
+    "@stellarbooks/reports": "workspace:*",
+    "@stellarbooks/stellar-ingest": "workspace:*"
+  }
+}

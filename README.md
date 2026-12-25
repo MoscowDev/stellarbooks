@@ -4,14 +4,29 @@
 [![Testnet](https://github.com/MoscowDev/stellarbooks/actions/workflows/testnet.yml/badge.svg)](https://github.com/MoscowDev/stellarbooks/actions/workflows/testnet.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-StellarBooks is a pre-alpha TypeScript library that turns Stellar network activity into
-double-entry accounting records. It reads ledgers from Stellar RPC, works out what each tracked
-wallet gained, spent or exchanged, and produces balanced, append-only journal entries with
-reports and an exact reconciliation against the chain.
+StellarBooks turns Stellar payments, swaps, fees and supported Soroban token transfers into
+balanced journal entries. Trace a transaction through the ledger, export exact amounts and
+compare journal movements with account changes. The pre-alpha TypeScript library and local
+explorer use public data and need no secret keys.
 
-It is meant to be embedded by Stellar applications that need books, such as payroll, remittance,
-invoice finance, streaming payments and merchant tools. It is a library, not an app: there is no UI,
-it never handles secret keys, and it is not a tax tool.
+## Try the explorer
+
+With Node 22.13+ and pnpm 11 installed, run
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run explorer
+```
+
+Open [localhost](http://127.0.0.1:4173). Select **Soroban**, expand a journal entry and open
+**Reconciliation**. All three captured examples work offline after installation.
+For a live check, enter an existing testnet G address. The explorer compares XLM snapshots before
+and after the next ledger interval. Other assets use decoded changes only. The server is for local use.
+
+**Reproduce the evidence** with `node examples/evidence.mjs` after building. Across ten captured testnet
+ledgers and 222 transactions, 348 single-wallet intervals produced 494 entries including 11 in suspense.
+All 348 matched decoded movements. This measures bookkeeping consistency, not independent chain state
+or business classification accuracy. See the [SDK guide](packages/sdk/README.md).
 
 ## How it works
 
@@ -28,8 +43,7 @@ getLedgers      decode every        fee, transfer,     chart-of-       balanced 
 - **Balanced by construction.** Every entry balances per asset, checked in code and in PostgreSQL.
 - **Append-only and replayable.** Entries are never edited; corrections are reversing entries.
   Each entry has a deterministic posting key, so replaying a ledger posts nothing twice.
-- **Nothing is dropped.** A balance change the library cannot explain yet goes to a suspense
-  account for review, so the journal always matches the chain.
+- **Visible exceptions.** Unexplained account and trustline deltas go to suspense for review.
 
 ## Quick start
 
@@ -49,6 +63,10 @@ trial balance, and checks that every wallet balance in the journal equals its ch
 It runs offline.
 
 Other runnable examples:
+
+- `node examples/payment-reference.mjs` matches one captured XLM payment against two alternative
+  synthetic instructions, a merchant invoice and a payroll payout. It prints two source keys and
+  rejects duplicate, ambiguous and mismatched receipts. Replay protection is in memory only.
 
 - `node examples/raw-payment.mjs` books a single captured XLM payment and reconciles it against a
   balance snapshot. Add `--custom-rule` to see a custom mapping rule.
@@ -92,6 +110,7 @@ Built-in chart-of-accounts templates cover freelancer, merchant and payroll book
 
 | Package                                                   | Available                                                                                                                                                                                        |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`sdk`](packages/sdk/README.md)                           | Testnet wallet reports, bounded RPC reads and native snapshot checks                                                                                                                             |
 | [`core`](packages/core/README.md)                         | Exact amounts and asset IDs, chart-of-accounts templates, mapping rules, per-asset journal validation, deterministic keys, reversing entries, reconciliation against a balance snapshot          |
 | [`stellar-ingest`](packages/stellar-ingest/README.md)     | Whole-ledger decoding from RPC: fees (fee-bumps, failed transactions, Soroban refunds), memos, muxed IDs, and every account and trustline balance change. Classification of the operations below |
 | [`storage-postgres`](packages/storage-postgres/README.md) | Migrations, idempotent posting with atomic checkpoints, database-enforced balancing and immutability, and period cutoffs checked by the repository                                               |
@@ -104,10 +123,11 @@ every transaction, including failed ones.
 
 ## Current limits
 
-- **Not classified yet:** Soroban token events, offer fills, path payments to another account and
-  claimable-balance claims. Their balance changes reach the journal through the suspense account.
+- **Not classified yet:** Custom SEP-41 events, mint/burn events, offer fills, path payments to another account and
+  claimable-balance claims. Unexplained account and trustline changes go to suspense. Custom
+  token balances held in contract storage are outside the observed changes.
 - **Not built yet:** closing journal entries, persisted reconciliation runs and price quotes, an
-  independent on-chain balance proof at a given ledger, and operational CLI commands.
+  arbitrary historical balance proof, and operational CLI commands.
 - **History:** plain Stellar RPC keeps only recent ledgers. Full backfills need a provider with
   longer retention ([ADR-0003](docs/adr/0003-ingestion-source.md)).
 - StellarBooks is unaudited, pre-alpha software. It provides no tax, accounting or legal advice.

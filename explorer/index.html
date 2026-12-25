@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>StellarBooks · Ledger explorer</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <strong><span>◒</span> StellarBooks</strong><small>TESTNET &nbsp; / &nbsp; READ ONLY</small>
+      </div>
+    </header>
+    <main>
+      <section>
+        <p class="label">ACCOUNTING EXPLORER</p>
+        <h1>Follow the money</h1>
+        <p>Trace a wallet’s movements from Stellar transactions to journal entries.</p>
+        <form>
+          <input
+            aria-label="Testnet public account"
+            placeholder="Testnet public address · G…"
+            required
+            pattern="G[A-Z2-7]{55}"
+            maxlength="56"
+          /><button>Watch next ledger →</button>
+        </form>
+        <p class="hint">
+          Live checks read two account snapshots and can take several seconds. Only enter a public
+          address.
+        </p>
+        <nav aria-label="Captured examples">
+          Captured ledger <button>Exchange</button><button>Payment</button><button>Soroban</button>
+        </nav>
+      </section>
+      <p id="status" role="status"></p>
+      <article hidden>
+        <div class="row">
+          <h2 id="title"></h2>
+          <aside>
+            <button id="csv">↓ Wallet CSV</button> <button id="json">↓ Report JSON</button>
+          </aside>
+        </div>
+        <code id="address"></code>
+        <div id="stats"></div>
+        <div id="tabs">
+          <button>Journal</button><button>Trial balance</button><button>Wallet ledger</button
+          ><button>Reconciliation</button><button>Events</button>
+        </div>
+        <div id="view"></div>
+        <p class="hint">
+          Amounts are exact minor units. Running balances begin at zero for the selected interval.
+          Suspense entries require review.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

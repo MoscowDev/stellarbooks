@@ -1,25 +1,11 @@
-# Decode Stellar Asset Contract events
+# Classify SAC mint and burn events
 
 **Complexity** High
 
-## Context
+Extend the opt-in transfer decoder in `packages/stellar-ingest/src/deltas/sac.ts`. Preserve default decoding and current transfer source positions. Handle successful host invocations only. Exclude custom tokens and clawbacks.
 
-This is part of the [StellarBooks roadmap](../docs/ROADMAP.md). Identify duplicate representations before journal mapping.
+## Acceptance tests
 
-## Scope
-
-Parse transfer, mint, burn and clawback and cross-check classic balances.
-
-## Where
-
-`packages/stellar-ingest/src/deltas`
-
-## Acceptance criteria
-
-- Identify duplicate representations before journal mapping.
-- Update the relevant package and mapping documentation for the behavior delivered.
-
-## Test expectations
-
-- Capture all four event types and a delegated transfer.
-- Run the repository typecheck, lint, and tests.
+- Verify the network-derived SAC address. Reject a spoofed asset label, failed invocation, diagnostic event and nonpositive amount.
+- Add independently inspected mint and burn fixtures with the affected G account and exact expected minor units. Classify the economic movement once. A different trustline change must remain in suspense.
+- Demonstrate stable replay and unchanged source keys for existing transfer fixtures. Document supported event shapes and migration implications.

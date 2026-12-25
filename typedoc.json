@@ -6,7 +6,8 @@
     "packages/stellar-ingest/src/index.ts",
     "packages/storage-postgres/src/index.ts",
     "packages/reports/src/index.ts",
-    "packages/cli/src/index.ts"
+    "packages/cli/src/index.ts",
+    "packages/sdk/src/index.ts"
   ],
   "tsconfig": "tsconfig.test.json",
   "out": "docs/api",

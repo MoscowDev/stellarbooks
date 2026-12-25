@@ -22,6 +22,7 @@ import type {
   TransactionRecord,
 } from '../types.js';
 import { inspectLedgerHeader } from './ledger-header.js';
+import { sacTransfers } from './sac.js';
 import { matchLedgerTransactions } from './ledger-transactions.js';
 
 type Change = xdr.LedgerEntryChange;
@@ -259,7 +260,7 @@ function transactionMetaParts(meta: xdr.TransactionMeta): {
  *   exactly `-feeCharged`, and throws otherwise.
  * - Operation deltas carry `opIndex`. Failed transactions keep their operations for reference,
  *   but carry no operation deltas because failed operations change no balances.
- * - Soroban contract events are not decoded yet; token movements appear as balance deltas only.
+ * - Enable SAC transfers for new books only. Existing books retain their original posting keys.
  *
  * @param metadata - `LedgerCloseMeta` as Base64 XDR or as decoded by the SDK, for example from RPC
  *   `getLedgers`.
@@ -270,6 +271,7 @@ export function decodeLedger(
   metadata: string | xdr.LedgerCloseMeta,
   network: string,
   networkPassphrase: string,
+  options: { sacTransfers?: boolean } = {},
 ): LedgerCloseMetaRecord {
   const decoded =
     typeof metadata === 'string' ? xdr.LedgerCloseMeta.fromXdr(metadata, 'base64') : metadata;
@@ -363,6 +365,12 @@ export function decodeLedger(
         operations,
         deltas,
         deltasComplete: true,
+        ...(options.sacTransfers &&
+        successful &&
+        operations.length === 1 &&
+        operations[0]?.type === 'invoke_host_function'
+          ? { contractEvents: sacTransfers(processing.txApplyProcessing, networkPassphrase) }
+          : {}),
       };
     },
   );

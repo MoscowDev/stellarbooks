@@ -1,52 +1,28 @@
-# Stellar Wave submission
+# Stellar Wave application draft
 
-StellarBooks turns Stellar activity into balanced, append-only double-entry journal entries for
-applications such as payroll, remittance and merchant tools. The
-[quick start](../README.md#quick-start) runs offline: it decodes all 25 transactions of a captured
-testnet ledger, books three wallets, prints a trial balance and checks the journal against the
-chain. The ingestion package reads whole ledgers from Stellar RPC, and a scheduled CI job books every
-wallet in recent live testnet ledgers and requires an exact match with on-chain changes.
+StellarBooks helps Stellar developers trace payments, swaps, fees and supported Soroban transfers from a transaction hash to balanced journal entries. An unexplained change goes to suspense so that a developer can inspect it before assigning business meaning. The local explorer and TypeScript SDK use public testnet data.
 
-## Application summary
+## Reviewer walkthrough
 
-> StellarBooks is a pre-alpha TypeScript library that gives Stellar payroll, remittance and
-> merchant applications auditable double-entry books. It decodes whole ledgers from Stellar RPC,
-> books fees, payments, account lifecycle, swaps, claimable balances and clawbacks with exact
-> integer amounts, and posts anything it cannot classify yet, such as Soroban token events, to a
-> suspense account rather than dropping it. Entries balance per asset, are append-only and are
-> enforced by PostgreSQL. Our first Wave focuses on fixture coverage, pagination checks and
-> examples that make the library easier to adopt.
+1. Follow the [quick start](../README.md#try-the-explorer). Open the exchange example and compare the two assets in the trial balance.
+2. Switch to Soroban. In Events, inspect the transfer direction and source hash, then expand its journal entry. Download the wallet CSV and full JSON.
+3. Open Reconciliation. Captured examples compare changes derived from the same metadata. For independent XLM observations, watch a public testnet G account through the next ledger. An inactive account can match without moving any funds.
+4. Run `node examples/evidence.mjs` after building. The ten captured ledgers contain 222 transactions. Checking each wallet separately gives 348 wallet intervals, 494 entries, 51 contract transfer sides, **11 entries in suspense** and **zero movement discrepancies**. Transfer sides are wallet perspectives, not unique transfers. The measurements do not establish production usage or complete classification.
 
-## First Wave
+## Proposed contributor work
 
-These issues are independent and have concrete acceptance tests. Review their scope
-against the Wave's timeline and available reviewer capacity before nominating them.
+The goal is to reduce unexplained activity and give developers evidence when a balance differs. These are local drafts. Each can start from the current SDK independently.
 
-| Draft                                                                               | Contributor outcome                                                                          |
-| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [#1 Ledger sequence validation](https://github.com/MoscowDev/stellarbooks/issues/1) | Test RPC responses that start before or after the requested ledger.                          |
-| [#2 Both payment perspectives](https://github.com/MoscowDev/stellarbooks/issues/2)  | Add an independently reviewed result for the captured payment and both wallet perspectives.  |
-| [#3 Account statements](https://github.com/MoscowDev/stellarbooks/issues/3)         | Add a multicommodity statement example covering quiet periods and explicit opening balances. |
-| [#4 Report exports](https://github.com/MoscowDev/stellarbooks/issues/4)             | Add export round-trip coverage and an example consumer for decimal-string minor units.       |
+| Task                                                           | Scope  | Acceptance test                                                              |
+| -------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------- |
+| [SAC mint and burn](../issues-backlog/18-sac-events.md)        | High   | Match verified events to classic changes without duplicate postings          |
+| [Issued asset checks](../issues-backlog/28-reconciliation.md)  | High   | Distinguish missing trustlines, zero balances and wrong issuers              |
+| [Exception review](../issues-backlog/46-exception-review.md)   | Medium | Follow a suspense posting to its source and export the exception             |
+| [Payment reference](../issues-backlog/47-invoice-reference.md) | Medium | Match a captured payment to an explicit invoice and reject ambiguous matches |
 
-Follow the [Drips maintainer guide](https://docs.drips.network/wave/maintainers/participating-in-a-wave/)
-(checked 2026-11-25): install the Drips GitHub App, apply the public repository to a Wave Program,
-and wait for approval. Each issue added to a Wave needs a complexity level, which sets its points
-(Trivial 100, Medium 150, High 200). The four first-Wave issues exist on GitHub as #1 to #4
-(Medium, Medium, Trivial, Trivial); the other drafts in `issues-backlog/` are not GitHub issues
-yet. Assign contributors quickly and resolve issues before the
-Wave ends so contributors receive their points.
+## Before submission
 
-Add issues #1 to #4 in the Drips dashboard after repository approval. Confirm who will review ingestion
-and reporting PRs during the Wave. One maintainer can cover both areas if available.
-
-## Verification and scope
-
-Exact assertions cover ten captured testnet ledgers, and a scheduled CI job books recent live
-testnet ledgers. Soroban event decoding, classifiers for offers and claims, and independent
-on-chain balance reconciliation remain in the [roadmap](ROADMAP.md).
-Review the [open questions](OPEN-QUESTIONS.md) for the dependency audit status before submission.
-
-On 2026-11-25 every CI job passed on `main` (typecheck, lint, format, tests, API docs, dependency
-audit, and PostgreSQL 15 and 18), and the testnet workflow passed against live testnet. Check the
-[Actions tab](https://github.com/MoscowDev/stellarbooks/actions) for the submission revision.
+- Check the rejection feedback and [Drips maintainer guide](https://docs.drips.network/wave/maintainers/participating-in-a-wave/) for program and ownership requirements.
+- Review GitHub issues #1 through #4 against work already merged. Close or narrow completed scopes before proposing new ones. Select tasks according to reviewer availability.
+- Link the tested revision, [CI run](https://github.com/MoscowDev/stellarbooks/actions), public demo and installable release once available. Document any independent pilot with permission. This draft makes no adoption claim.
+- State who will review ingestion and SDK changes and when they can respond. Keep the first review batch small enough for the team to reproduce every result.

@@ -27,7 +27,8 @@
     "test:watch": "vitest",
     "docs:api": "typedoc",
     "audit": "pnpm audit --audit-level moderate",
-    "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run test && pnpm run docs:api"
+    "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run test && pnpm run docs:api",
+    "explorer": "pnpm run build && node explorer/start.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

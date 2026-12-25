@@ -1,0 +1,47 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { capture, inspect, toJson } from '../packages/sdk/dist/index.js';
+const dir = new URL('../fixtures/data/', import.meta.url);
+const files = [
+  'testnet-ledger.json',
+  ...readdirSync(new URL('captured/', dir))
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .map((f) => 'captured/' + f),
+];
+const totals = {
+  ledgers: 0,
+  transactions: 0,
+  walletIntervals: 0,
+  entries: 0,
+  suspense: 0,
+  contractTransferSides: 0,
+  mismatches: 0,
+};
+const start = performance.now();
+for (const file of files) {
+  const ledger = capture(JSON.parse(readFileSync(new URL(file, dir))).ledger.metadataXdr);
+  totals.ledgers++;
+  totals.transactions += ledger.transactions.length;
+  const wallets = new Set(
+    ledger.transactions.flatMap((t) => [
+      t.feePayer,
+      ...t.deltas.map((d) => d.wallet),
+      ...(t.contractEvents ?? []).flatMap((e) => [e.from, e.to]).filter((w) => w?.startsWith('G')),
+    ]),
+  );
+  for (const wallet of wallets) {
+    const r = inspect([ledger], wallet);
+    totals.walletIntervals++;
+    totals.entries += r.entries.length;
+    totals.suspense += r.suspense;
+    totals.contractTransferSides += r.events.filter((e) => e.via === 'contract_transfer').length;
+    if (!r.matched) {
+      console.error(file, wallet, r.movement);
+      totals.mismatches++;
+    }
+  }
+}
+console.log(
+  toJson({ ...totals, elapsedMs: Math.round(performance.now() - start), node: process.version }),
+);
+if (totals.mismatches) process.exitCode = 1;
