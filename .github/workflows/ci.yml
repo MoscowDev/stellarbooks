@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,6 +32,25 @@ jobs:
       - run: python3 examples/check_beancount.py
       - run: pnpm run build:pages
       - run: pnpm run docs:api
+
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: cp -R docs/api dist/pages/api
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: dist/pages
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [check, postgres, audit]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    concurrency: stellarbooks-pages
+    steps:
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
 
   postgres:
     runs-on: ubuntu-latest

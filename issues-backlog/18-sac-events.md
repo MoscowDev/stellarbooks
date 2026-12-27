@@ -1,6 +1,6 @@
 # Verify SAC mint and burn with captured testnet ledgers
 
-**Status** Mint coverage is in packages/sdk/test/inspect.test.ts. Remaining work is a verified burn from a successful host function invocation. Classic payments to issuers do not exercise this path.
+**Status** Covered by captured TESTUSD mint and RAIL burn fixtures in packages/sdk/test/inspect.test.ts.
 
 **Complexity** High
 

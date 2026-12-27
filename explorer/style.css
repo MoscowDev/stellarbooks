@@ -207,3 +207,8 @@ td {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+
+header a {
+  color: #acf4cd;
+  font-size: 14px;
+}

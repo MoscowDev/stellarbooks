@@ -4,6 +4,7 @@ const dir = new URL('../fixtures/data/', import.meta.url);
 const files = [
   'testnet-ledger.json',
   'sac-6467177.json',
+  'sac-6453293.json',
   ...readdirSync(new URL('captured/', dir))
     .filter((f) => f.endsWith('.json'))
     .sort()

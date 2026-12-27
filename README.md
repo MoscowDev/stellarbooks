@@ -9,6 +9,8 @@ balanced journal entries. Trace a transaction through the ledger, export exact a
 compare journal movements with account changes. The alpha TypeScript library and browser
 explorer use public data and need no secret keys.
 
+[Download the alpha release](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.1) | [Search the API](https://moscowdev.github.io/stellarbooks/api/) | [Watch the two-minute demo](https://github.com/MoscowDev/stellarbooks/releases/download/v0.1.0-alpha.1/StellarBooks-demo.mp4)
+
 ## Try the explorer
 
 [Launch the public explorer](https://moscowdev.github.io/stellarbooks/) · [Build the SDK](packages/sdk/README.md) · [Integration examples](docs/INTEGRATIONS.md)
@@ -32,9 +34,9 @@ Open [localhost](http://127.0.0.1:4173). Select **Soroban**, expand a journal en
 
 Run `node explorer/smoke.mjs` after building to check all examples. See the [verification guide](docs/VERIFICATION.md) for benchmarks and independent accounting checks.
 
-**Reproduce the evidence** with `node examples/evidence.mjs` after building. Across eleven captured testnet
-ledgers and 250 transactions, 390 single-wallet intervals produced 537 entries including 5 in suspense.
-All 390 matched decoded movements. This measures bookkeeping consistency, not independent chain state
+**Reproduce the evidence** with `node examples/evidence.mjs` after building. Across twelve captured testnet
+ledgers and 285 transactions, 431 single-wallet intervals produced 599 entries including 5 in suspense.
+All 431 matched decoded movements. This measures bookkeeping consistency, not independent chain state
 or business classification accuracy. See the [SDK guide](packages/sdk/README.md).
 
 ## How it works

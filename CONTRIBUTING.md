@@ -78,12 +78,11 @@ By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Run `pnpm install --frozen-lockfile`, `pnpm run build` and `node explorer/smoke.mjs`. The smoke test prints five examples. Only Review should report suspense. No RPC, database or key is needed.
 
-| Area                          | Starting point                                              | Acceptance check                                                                          | Effort |
-| ----------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------ |
-| Captured burn (#6)            | tools/capture-sac.mjs and packages/sdk/test/inspect.test.ts | Show a verified burn and matching negative trustline change, posted once with no residual | High   |
-| Invoice batches (#9)          | examples/receipt.mjs and examples/payment-reference.mjs     | Reject competing invoices in either order, partial payments and wrong issuers             | Medium |
-| Both wallet perspectives (#2) | packages/stellar-ingest/test/ledger-decoder.test.ts         | One sender fee, two transfer sides and zero internal clearing for transaction 6           | Medium |
-| Export examples (#3 and #4)   | examples/account-statement.mjs and examples/report-json.mjs | Compare existing output to issue criteria and add only missing assertions                 | Small  |
+| Area                          | Starting point                                              | Acceptance check                                                                | Effort |
+| ----------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------- | ------ |
+| Invoice batches (#9)          | examples/receipt.mjs and examples/payment-reference.mjs     | Reject competing invoices in either order, partial payments and wrong issuers   | Medium |
+| Both wallet perspectives (#2) | packages/stellar-ingest/test/ledger-decoder.test.ts         | One sender fee, two transfer sides and zero internal clearing for transaction 6 | Medium |
+| Export examples (#3 and #4)   | examples/account-statement.mjs and examples/report-json.mjs | Compare existing output to issue criteria and add only missing assertions       | Small  |
 
 The maintainer checks the issue scope and reproduction steps before assignment. Include the smallest failing case, expected amounts calculated independently, exact test command and limitations in your PR. The reviewer reruns the focused test, checks journal integrity and reviews the full CI result before merging. For explorer changes include keyboard and mobile checks. Use [the verification guide](docs/VERIFICATION.md) for optional live checks.
 

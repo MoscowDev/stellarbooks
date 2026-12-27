@@ -12,12 +12,12 @@ StellarBooks helps Stellar developers trace payments, swaps, fees and supported 
 
 ## Contributor work
 
-Start with the captured burn case in #6 and competing invoices in #9. The [contributor guide](../CONTRIBUTING.md) describes setup, acceptance tests and review. Confirm reviewer availability before assigning parallel work.
+Start with competing invoices in #9. The [contributor guide](../CONTRIBUTING.md) describes setup, acceptance tests and review. Confirm reviewer availability before assigning parallel work.
 
 ## Issue audit
 
 - #1 has first-page sequence mismatch tests and package documentation. #7 has SDK tests and a live explorer workflow. #8 has the Review example, signed export, keyboard navigation and browser checks. Close these once verified on the default branch.
-- Keep #6 open for independently captured burn metadata. The mint fixture alone covers only one direction.
+- #6 has TESTUSD mint and RAIL burn fixtures, replay checks and negative controls.
 - Check #2, #3 and #4 against the package-level acceptance tests before assigning. The existing examples cover part of that work.
 - Keep #9 open. The merchant demo matches one invoice. Batch conflicts and competing invoices need separate coverage.
 

@@ -189,3 +189,52 @@ it('books the captured TESTUSD mint once against its trustline change', () => {
   expect(inspect([failed], recipient).events.some((e) => e.kind === 'transfer')).toBe(false);
   expect(inspect([mint], recipient).entries).toEqual(result.entries);
 });
+
+it('books the captured RAIL burn once against its trustline change', () => {
+  const file = JSON.parse(
+    readFileSync(new URL('../../../fixtures/data/sac-6453293.json', import.meta.url), 'utf8'),
+  ) as typeof fixture;
+  const burn = capture(file.ledger.metadataXdr);
+  expect(burn.sequence).toBe(6453293);
+  const tx = burn.transactions.find((t) => t.txIndex === 19);
+  const holder = 'GBWAQBXP3MSRKVEK5RUTTFBTI67EVF7C36QN7KFSSB5BIAI4X5YTHYYG';
+  const asset = 'classic:RAIL:GD65W22MDFEQ6OA6QSRVLFEZX2NU5UCMY353SQ7E3CZTBM2SMICUG23Q';
+  expect(tx?.txHash).toBe('5ef7c52e3ed3c9d4cd2bfa00281898e49dce091d5a1d55ede108a726d7dbf611');
+  expect(tx?.contractEvents).toContainEqual({
+    type: 'burn',
+    contractId: 'CCSMCEZNZVGPBEOQG72F7FK7UYNFEMI4SVE4AIJ2BVDMHC6NPS3S6EI6',
+    asset,
+    from: holder,
+    amountUnits: 2500000000n,
+  });
+  expect(tx?.deltas).toContainEqual({
+    wallet: holder,
+    asset,
+    deltaUnits: -2500000000n,
+    opIndex: 0,
+  });
+  const result = inspect([burn], holder);
+  expect(
+    result.events.filter(
+      (e) => e.source.txIndex === 19 && e.kind === 'transfer' && e.via === 'contract_burn',
+    ),
+  ).toHaveLength(1);
+  expect(
+    result.entries.filter(
+      (e) => e.source?.txIndex === 19 && e.lines.some((l) => l.amount.asset === asset),
+    ),
+  ).toHaveLength(1);
+  expect(result.matched).toBe(true);
+
+  if (!tx) throw new Error('Missing burn');
+  const altered = {
+    ...burn,
+    transactions: [
+      { ...tx, deltas: tx.deltas.map((d) => ({ ...d, deltaUnits: d.deltaUnits + 1n })) },
+    ],
+  };
+  expect(inspect([altered], holder).exceptions).toMatchObject([{ asset, suspenseUnits: -1n }]);
+  const failed = { ...burn, transactions: [{ ...tx, successful: false, deltas: [] }] };
+  expect(inspect([failed], holder).events.some((e) => e.kind === 'transfer')).toBe(false);
+  expect(inspect([burn], holder).entries).toEqual(result.entries);
+});

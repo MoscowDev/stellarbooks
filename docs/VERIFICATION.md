@@ -4,11 +4,11 @@ Run `pnpm install --frozen-lockfile` and `pnpm run build` with Node 22.13+ and p
 
 ## Recorded ledgers
 
-Run `node examples/evidence.mjs`. The fixture set includes the TESTUSD mint in ledger 6467177, transaction 27. The contract event and classic trustline both show 10,000,000,000 minor units for the recipient. The SDK test checks that the journal records it once.
+Run `node examples/evidence.mjs`. The fixture set includes the TESTUSD mint in ledger 6467177, transaction 27. The contract event and classic trustline both show 10,000,000,000 minor units for the recipient. The SDK test checks that the journal records it once. Ledger 6453293 also includes a 250 RAIL contract burn verified against its trustline debit.
 
-A local Node 22.20.0 run took 1,723 ms for 11 ledgers, 250 transactions and 390 wallet intervals. Median ledger time was 122 ms and the slowest took 387 ms. The timer covers reading files, decoding and building a separate report for every tracked wallet. Repeat on the same machine to compare changes. These times exclude RPC and database access.
+A local Node 22.20.0 run took 999 ms for 12 ledgers, 285 transactions and 431 wallet intervals. The 50th percentile was 60 ms and the slowest ledger took 207 ms. The timer covers reading files, decoding and building a separate report for every tracked wallet. Repeat on the same machine to compare changes. These times exclude RPC and database access.
 
-There were 537 entries, 52 contract transfer sides, five suspense entries and zero movement discrepancies. A transfer can appear from multiple wallet perspectives. Journal and movement comparisons use the same metadata. A balanced report can still require investigation.
+There were 599 entries, 73 contract transfer sides, five suspense entries and zero movement discrepancies. A transfer can appear from multiple wallet perspectives. Journal and movement comparisons use the same metadata. A balanced report can still require investigation.
 
 ## Live testnet
 
