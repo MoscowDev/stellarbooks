@@ -16,9 +16,9 @@ Start with competing invoices in #9. The [contributor guide](../CONTRIBUTING.md)
 
 ## Issue audit
 
-- #1 has first-page sequence mismatch tests and package documentation. #7 has SDK tests and a live explorer workflow. #8 has the Review example, signed export, keyboard navigation and browser checks. Close these once verified on the default branch.
-- #6 has TESTUSD mint and RAIL burn fixtures, replay checks and negative controls.
-- Check #2, #3 and #4 against the package-level acceptance tests before assigning. The existing examples cover part of that work.
+- #1 has first-page sequence mismatch tests and package documentation. #7 has SDK tests and a live explorer workflow. #8 has the Review example, signed export, keyboard navigation and browser checks. All three are closed.
+- #6 is closed with TESTUSD mint and RAIL burn fixtures, replay checks and negative controls.
+- Keep #2, #3 and #4 open for the two-wallet clearing assertions, two-asset statement test and JSON round-trip test.
 - Keep #9 open. The merchant demo matches one invoice. Batch conflicts and competing invoices need separate coverage.
 
 ## Appeal checklist

@@ -11,6 +11,12 @@ explorer use public data and need no secret keys.
 
 [Download the alpha release](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.1) | [Search the API](https://moscowdev.github.io/stellarbooks/api/) | [Watch the two-minute demo](https://github.com/MoscowDev/stellarbooks/releases/download/v0.1.0-alpha.1/StellarBooks-demo.mp4)
 
+## Read one public mainnet ledger
+
+After building, run `node examples/mainnet.mjs` to inspect the first fee payer two ledgers behind the RPC tip. Supply `node examples/mainnet.mjs PUBLIC_G_ADDRESS LEDGER_NUMBER` to select a wallet and height within the provider's retention window. The example requests a whole ledger and filters locally. It checks the network passphrase before decoding and prints a journal, trial balance and suspense count. It cannot sign or submit transactions.
+
+The default provider is https://mainnet.sorobanrpc.com from the [Stellar provider list](https://developers.stellar.org/docs/data/apis/rpc/providers). Set `STELLARBOOKS_MAINNET_RPC_URL` to choose another trusted HTTPS provider. An empty report can mean the wallet had no activity. This example does not verify account snapshots. The browser explorer and SDK snapshot helpers remain testnet-only.
+
 ## Try the explorer
 
 [Launch the public explorer](https://moscowdev.github.io/stellarbooks/) · [Build the SDK](packages/sdk/README.md) · [Integration examples](docs/INTEGRATIONS.md)
