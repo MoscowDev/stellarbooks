@@ -29,7 +29,7 @@ For a live check, enter an existing testnet G address. The explorer compares XLM
 and after the next ledger interval. Other assets use decoded changes only. The server is for local use.
 
 **Reproduce the evidence** with `node examples/evidence.mjs` after building. Across ten captured testnet
-ledgers and 222 transactions, 348 single-wallet intervals produced 494 entries including 11 in suspense.
+ledgers and 222 transactions, 348 single-wallet intervals produced 490 entries including 3 in suspense.
 All 348 matched decoded movements. This measures bookkeeping consistency, not independent chain state
 or business classification accuracy. See the [SDK guide](packages/sdk/README.md).
 
@@ -120,19 +120,19 @@ Built-in chart-of-accounts templates cover freelancer, merchant and payroll book
 | [`stellar-ingest`](packages/stellar-ingest/README.md)     | Whole-ledger decoding from RPC: fees (fee-bumps, failed transactions, Soroban refunds), memos, muxed IDs, and every account and trustline balance change. Classification of the operations below |
 | [`storage-postgres`](packages/storage-postgres/README.md) | Migrations, idempotent posting with atomic checkpoints, database-enforced balancing and immutability, and period cutoffs checked by the repository                                               |
 | [`reports`](packages/reports/README.md)                   | General ledger, trial balance, account statements, balance snapshots, CSV and JSON export, exact valuation with recorded rate provenance                                                         |
-| [`cli`](packages/cli/README.md)                           | An offline demo command                                                                                                                                                                          |
+| [`cli`](packages/cli/README.md)                           | Offline demo, capture inspection, registration, trial balance and reconciliation                                                                                                                 |
 
 Classified today: payments (including muxed addresses), account creation and merge, path payments
-to self, claimable-balance creation, clawbacks and liquidity-pool deposits. Fees are booked for
+to self and verified transfers to other accounts, claimable-balance creation, clawbacks and liquidity-pool deposits. Fees are booked for
 every transaction, including failed ones.
 
 ## Current limits
 
-- **Not classified yet:** Offer fills, path payments to another account and
+- **Not classified yet:** Offer fills and
   claimable-balance claims. Unexplained account and trustline changes go to suspense. Custom
   token balances held in contract storage are outside the observed changes.
-- **Not built yet:** closing journal entries, persisted reconciliation runs and price quotes, an
-  arbitrary historical balance proof, and operational CLI commands.
+- **Not built yet:** closing journal entries, persisted reconciliation runs and price quotes, and
+  arbitrary historical balance proofs.
 - **History:** plain Stellar RPC keeps only recent ledgers. Full backfills need a provider with
   longer retention ([ADR-0003](docs/adr/0003-ingestion-source.md)).
 - StellarBooks is unaudited, pre-alpha software. It provides no tax, accounting or legal advice.

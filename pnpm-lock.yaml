@@ -58,12 +58,22 @@ importers:
       '@stellarbooks/reports':
         specifier: workspace:*
         version: link:../reports
+      '@stellarbooks/sdk':
+        specifier: workspace:*
+        version: link:../sdk
       '@stellarbooks/stellar-ingest':
         specifier: workspace:*
         version: link:../stellar-ingest
       '@stellarbooks/storage-postgres':
         specifier: workspace:*
         version: link:../storage-postgres
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
 
   packages/core: {}
 

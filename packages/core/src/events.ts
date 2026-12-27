@@ -106,6 +106,8 @@ export interface TransferEvent extends EconomicEventBase {
   readonly counterpartyMuxedId?: string;
   /** Mechanism. */
   readonly via: TransferVia;
+  /** Opposite endpoint asset for a path payment between distinct accounts. */
+  readonly pathCounterAsset?: Amount['asset'];
 }
 
 /** How an exchange happened on chain. */

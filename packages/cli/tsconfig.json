@@ -6,6 +6,7 @@
     "types": ["node"]
   },
   "references": [
+    { "path": "../sdk" },
     { "path": "../core" },
     { "path": "../stellar-ingest" },
     { "path": "../storage-postgres" },

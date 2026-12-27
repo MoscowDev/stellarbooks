@@ -46,7 +46,7 @@ classifier cannot explain, such as Soroban token movements and offer fills, beco
 
 ## Limits
 
-Unsupported contract events, offer fills, path payments to other accounts and claimable-balance claims
+Unsupported contract events, offer fills and claimable-balance claims
 are not classified yet; their balance changes go to suspense. See
 [ACCOUNTING-RULES.md](../../docs/ACCOUNTING-RULES.md) and [Q-034](../../docs/OPEN-QUESTIONS.md).
 

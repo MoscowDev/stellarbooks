@@ -208,7 +208,7 @@ describe('captured testnet ledgers', () => {
     ]);
   });
 
-  it('sends both legs of a path payment to another account to suspense', () => {
+  it('identifies both endpoints of a path payment to another account', () => {
     const { ledger, tx } = load('path_payment_strict_send_to_other-5919253');
     const sender = 'GDQHUVPSX4O4LTOMENICUUQ2X2UEP5PLCH5JYCWPO2FPJL4FYLJLLN5R';
     const receiver = 'GBRVJFXHDJ23AKQVXAQLAFJWJKC42U6SSXQNPE5ORNF6DNUKNZICOICB';
@@ -216,13 +216,64 @@ describe('captured testnet ledgers', () => {
       destination: receiver,
       sendAmount: 10_000_000n,
     });
-    expect(classify(ledger, tx, [sender, receiver]).map((e) => e.kind)).toEqual([
-      'fee',
-      'unclassified_change',
-      'unclassified_change',
+    expect(classify(ledger, tx, [sender, receiver])).toMatchObject([
+      { kind: 'fee' },
+      {
+        kind: 'transfer',
+        wallet: sender,
+        direction: 'out',
+        via: 'path_payment',
+        amount: { units: 10000000n },
+      },
+      {
+        kind: 'transfer',
+        wallet: receiver,
+        direction: 'in',
+        via: 'path_payment',
+        amount: { units: 10000000n },
+      },
     ]);
   });
 
+  it('uses conversion for both tracked endpoints of a cross-asset payment', () => {
+    const { ledger } = load('clawback_claimable_balance-5918066');
+    const tx = ledger.transactions[17];
+    const op = tx?.operations[2];
+    const dest = op?.detail?.['destination'];
+    if (!tx || !op?.sourceAccount || typeof dest !== 'string')
+      throw new Error('Missing captured path');
+    const trackedWallets = new Set([op.sourceAccount, dest]);
+    const events = classify(ledger, tx, [...trackedWallets]).filter(
+      (e) => e.kind === 'transfer' && e.via === 'path_payment',
+    );
+    expect(events).toMatchObject([
+      { direction: 'out', amount: amount(NATIVE_ASSET, 3246212272n) },
+      { direction: 'in', amount: amount(USDC, 2119588540n) },
+    ]);
+    const { chart, ruleSet } = freelancerTemplate();
+    const { entries } = mapEvents(events, ruleSet, { chart, trackedWallets });
+    expect(entries.map((e) => e.lines[1]?.account)).toEqual([
+      chart.system.conversion,
+      chart.system.conversion,
+    ]);
+  });
+  it('keeps the issuer fee without inventing a trustline debit', () => {
+    const { ledger } = load('muxed_source_payment-5920622');
+    const tx = ledger.transactions[11];
+    if (!tx) throw new Error('Missing issuance');
+    const issuer = 'GCGGSHMK4QIHLUQFG57DEUOMWYIREKR3PIEWWJYZLPNFLSGWGSUHXZ7J';
+    const receiver = 'GC2IWKR3GTSMTXKHLCT4ALVHAUHUL57KL4HZAFE5IE6LZJQ6GYPYHETD';
+    const trackedWallets = new Set([issuer, receiver]);
+    const events = classify(ledger, tx, [...trackedWallets]);
+    expect(events.filter((e) => e.kind !== 'fee')).toMatchObject([
+      { kind: 'transfer', wallet: receiver, direction: 'in', amount: { units: 324140900000n } },
+    ]);
+    const { chart, ruleSet } = freelancerTemplate();
+    const { entries } = mapEvents(events, ruleSet, { chart, trackedWallets });
+    expect(entries.flatMap((e) => e.lines.map((l) => l.account))).not.toContain(
+      chart.system.internalTransfers,
+    );
+  });
   it('books a pool deposit as an exchange for pool shares', () => {
     const { ledger, tx } = load('liquidity_pool_deposit-5918402');
     const depositor = 'GAX3FETKU76GGFEXRUJGZRNOBYX4BDB4KBGVMMH2KB2EOKFGFJNDYX2X';

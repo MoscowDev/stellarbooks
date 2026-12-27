@@ -1,9 +1,11 @@
 /** Read-only Stellar testnet accounting.
  * @packageDocumentation
  */
-import { StrKey, Networks, rpc, Keypair, xdr } from '@stellar/stellar-sdk';
+import { Asset, StrKey, Networks, rpc, Keypair, xdr } from '@stellar/stellar-sdk';
 import {
   computeBalances,
+  assetId,
+  parseAssetId,
   freelancerTemplate,
   mapEvents,
   NATIVE_ASSET,
@@ -161,3 +163,80 @@ export function verifyNative(
   };
 }
 export { matchFactoringPayout, type FactoredInvoice } from './liquivault.js';
+
+/** A null balance means no trustline was returned at this height. */
+export interface IssuedSnapshot {
+  network: string;
+  wallet: string;
+  asset: AssetId;
+  ledger: number;
+  units: bigint | null;
+}
+
+/** Read an account and its exact trustline together from the testnet RPC tip. */
+export async function issuedSnapshot(
+  wallet: string,
+  code: string,
+  issuer: string,
+  url = 'https://soroban-testnet.stellar.org',
+): Promise<IssuedSnapshot> {
+  validate(wallet);
+  validate(issuer);
+  if (wallet === issuer) throw new Error('Issuer has no own trustline');
+  const asset = assetId({ kind: 'classic', code, issuer });
+  const expected = new Asset(code, issuer).toTrustLineXdrObject();
+  const server = new rpc.Server(url, { timeout: 12000 });
+  const expectedNetwork: string = Networks.TESTNET;
+  if ((await server.getNetwork()).passphrase !== expectedNetwork) throw new Error('Wrong network');
+  const accountId = Keypair.fromPublicKey(wallet).xdrPublicKey();
+  const { entries, latestLedger } = await server.getLedgerEntries(
+    xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId })),
+    xdr.LedgerKey.trustline(new xdr.LedgerKeyTrustLine({ accountId, asset: expected })),
+  );
+  if (!Number.isSafeInteger(latestLedger) || latestLedger < 1)
+    throw new Error('Invalid RPC height');
+  let account = false,
+    units: bigint | null = null;
+  for (const { val } of entries) {
+    if (
+      (val.type !== 'account' && val.type !== 'trustline') ||
+      StrKey.encodeEd25519PublicKey(val.value.accountId.value.value) !== wallet
+    )
+      throw new Error('Unexpected RPC account');
+    if (val.type === 'account' && !account) account = true;
+    else if (val.type === 'trustline' && units === null && val.value.asset.equals(expected))
+      units = val.value.balance;
+    else throw new Error('Unexpected RPC entry or issuer');
+  }
+  if (!account) throw new Error('Account unavailable on testnet');
+  return { network: 'testnet', wallet, asset, ledger: latestLedger, units };
+}
+
+/** Compare only like-for-like issued balances at the exact interval boundaries. */
+export function verifyIssued(
+  report: ReturnType<typeof inspect>,
+  opening: IssuedSnapshot,
+  closing: IssuedSnapshot,
+) {
+  validate(report.wallet);
+  const descriptor = parseAssetId(opening.asset);
+  if (
+    descriptor.kind !== 'classic' ||
+    descriptor.issuer === report.wallet ||
+    opening.asset !== closing.asset ||
+    [opening, closing].some(
+      (s) =>
+        s.network !== 'testnet' ||
+        s.wallet !== report.wallet ||
+        !Number.isSafeInteger(s.ledger) ||
+        s.ledger < 1,
+    ) ||
+    opening.ledger !== report.start - 1 ||
+    closing.ledger !== report.end
+  )
+    throw new Error('Snapshot asset or boundaries differ');
+  const journal = report.movement.find((m) => m.asset === opening.asset)?.journal ?? 0n;
+  const expected = opening.units === null ? null : opening.units + journal;
+  const difference = expected === null || closing.units === null ? null : expected - closing.units;
+  return { opening, closing, expected, difference, matched: difference === 0n };
+}

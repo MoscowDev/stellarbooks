@@ -14,7 +14,7 @@ operation becomes and how it was verified.
 2. **Classification:** operation type and result.
 3. **Fees:** `feeCharged` and the fee-processing changes.
 4. **Cross-check:** CAP-67 / SAC events, when present (not decoded yet).
-5. **Non-SAC SEP-41 tokens:** contract events (not decoded yet).
+5. **Non-SAC SEP-41 tokens:** opt-in contract events from an explicit allowlist.
 
 ## Transactions
 
@@ -52,12 +52,12 @@ suspense.
 
 ## Assets
 
-| Ledger form                       | `AssetId`                 |
-| --------------------------------- | ------------------------- |
-| Native                            | `native`                  |
-| `CREDIT_ALPHANUM4` / `12`         | `classic:<code>:<issuer>` |
-| Trustline `POOL_SHARE`            | `pool:<64 hex pool ID>`   |
-| SEP-41 contract (events, pending) | `sep41:<C address>`       |
+| Ledger form               | `AssetId`                 |
+| ------------------------- | ------------------------- |
+| Native                    | `native`                  |
+| `CREDIT_ALPHANUM4` / `12` | `classic:<code>:<issuer>` |
+| Trustline `POOL_SHARE`    | `pool:<64 hex pool ID>`   |
+| SEP-41 contract (events)  | `sep41:<C address>`       |
 
 ## Muxed accounts and memos
 
@@ -85,8 +85,14 @@ suspense.
   These totals use the decoder's own deltas, so they prove the classifier and mapping lose nothing;
   decoder correctness rests on the fee and amount cross-checks above.
 
+## Wallet attribution
+
+For payments and verified SAC movements, issuers have no trustline in their own asset. Preserve holder movements and fees. Path payments to another account use signed operation deltas for each endpoint and check exact amounts and limits. Across two tracked wallets, different assets use the conversion account. Other offer participants remain unresolved.
+
+The SDK reads classic trustlines by code and issuer at the same height as the account. A missing trustline leaves that comparison unresolved. See the [CLI workflow](../packages/cli/README.md).
+
 ## Still to be written
 
 - Sponsorship and reserves as metadata
-- Soroban contract events (CAP-67 and SEP-41)
+- Independent contract storage observations for SEP-41
 - Protocol 30 XDR changes (Q-030)

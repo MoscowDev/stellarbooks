@@ -76,3 +76,7 @@ docker stop stellarbooks-pg
 ```
 
 Licensed under MIT. See [LICENSE](../../LICENSE).
+
+## Register a book
+
+After `runMigrations(pool)`, call `registerBook(pool, name, network, chart)`. This stores system roles and ordered account definitions atomically and returns a numeric ID. Concurrent identical registrations share an ID. Changing the chart under the same registered name and network fails. Existing books with no system roles remain separate. Use the returned ID for posting and reporting.

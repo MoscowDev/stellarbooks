@@ -36,3 +36,18 @@ it.each([
   },
   30000,
 );
+
+it('inspects a captured testnet ledger without a database', () => {
+  const run = spawnSync(
+    process.execPath,
+    [
+      executable,
+      'ingest',
+      fileURLToPath(new URL('../fixtures/data/testnet-ledger.json', import.meta.url)),
+      'GBDCULE53LUPK4XHUCXBI35MAZFQHENMZ3JRKAJS2PPYBV646M6XKVHG',
+    ],
+    options,
+  );
+  expect(run.status).toBe(0);
+  expect(JSON.parse(run.stdout)).toMatchObject({ start: 5796891, matched: true, suspense: 0 });
+}, 30000);

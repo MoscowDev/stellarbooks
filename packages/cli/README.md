@@ -18,3 +18,21 @@ After building the workspace, run `node examples/backfill.mjs` to post a capture
 an in-memory journal and verify that running the same range again leaves its entries unchanged.
 
 Licensed under MIT. See [LICENSE](../../LICENSE).
+
+## Operational commands
+
+Build with `pnpm run build` from the repository root. The examples use a public testnet wallet.
+
+```sh
+node packages/cli/dist/bin.js ingest fixtures/data/testnet-ledger.json GBDCULE53LUPK4XHUCXBI35MAZFQHENMZ3JRKAJS2PPYBV646M6XKVHG
+node packages/cli/dist/bin.js snapshot GBDCULE53LUPK4XHUCXBI35MAZFQHENMZ3JRKAJS2PPYBV646M6XKVHG USDC GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5
+node packages/cli/dist/bin.js reconcile ledger.json GBDCULE53LUPK4XHUCXBI35MAZFQHENMZ3JRKAJS2PPYBV646M6XKVHG opening.json closing.json
+node packages/cli/dist/bin.js register Example
+node packages/cli/dist/bin.js report 1
+```
+
+Ingest reads one captured testnet file with `ledger.metadataXdr` and prints the wallet report without writing it. Save two snapshot outputs as UTF-8 JSON immediately before and after the captured ledger. Omit code and issuer for XLM. Reconcile checks these heights and compares decimal-string minor units. An absent trustline gives null and cannot match. Historical captures need snapshots saved at those heights.
+
+Set `DATABASE_URL` to a PostgreSQL connection URI for the last two commands. Register applies migrations and stores the testnet freelancer chart. Repeat the same name to reuse the ID. Report reads the trial balance for the returned ID. Use the backfill API to populate a registered book.
+
+Success exits 0. Invalid command syntax exits 2. Input, RPC and database failures, missing observations and reconciliation differences exit 1.

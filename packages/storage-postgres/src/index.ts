@@ -11,3 +11,4 @@ export {
   type JournalRepository,
   type PostResult,
 } from './repository.js';
+export { registerBook } from './book.js';

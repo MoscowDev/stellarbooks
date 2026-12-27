@@ -9,6 +9,7 @@ import {
   amount,
   assetId,
   NATIVE_ASSET,
+  parseAssetId,
   type AssetId,
   type EconomicEvent,
   type SourcePosition,
@@ -92,6 +93,11 @@ export function classifyTransaction(tx: TransactionRecord, ctx: ClassifyContext)
   if (tx.contractEvents && tx.contractEvents.length > 0) {
     tx.contractEvents.forEach((ev, evIdx) => {
       const asset = ev.asset ?? assetId({ kind: 'sep41', contract: ev.contractId });
+      // Issuers have no trustline for their own asset.
+      const descriptor = parseAssetId(asset);
+      const trackedHolder = (wallet: string) =>
+        isTracked(ctx.tracked, wallet) &&
+        !(descriptor.kind === 'classic' && descriptor.issuer === wallet);
       const qty = amount(asset, ev.amountUnits);
       const source: SourcePosition = {
         network: ctx.network,
@@ -104,7 +110,7 @@ export function classifyTransaction(tx: TransactionRecord, ctx: ClassifyContext)
       };
 
       if (ev.type === 'transfer') {
-        if (ev.to && isTracked(ctx.tracked, ev.to)) {
+        if (ev.to && trackedHolder(ev.to)) {
           events.push({
             kind: 'transfer',
             source: { ...source, eventIndex: 2 * evIdx + 1 },
@@ -118,7 +124,7 @@ export function classifyTransaction(tx: TransactionRecord, ctx: ClassifyContext)
           });
           handledDeltaKeys.add(`${ev.to}:${asset}`);
         }
-        if (ev.from && isTracked(ctx.tracked, ev.from)) {
+        if (ev.from && trackedHolder(ev.from)) {
           events.push({
             kind: 'transfer',
             source,
@@ -132,7 +138,7 @@ export function classifyTransaction(tx: TransactionRecord, ctx: ClassifyContext)
           });
           handledDeltaKeys.add(`${ev.from}:${asset}`);
         }
-      } else if (ev.type === 'mint' && ev.to && isTracked(ctx.tracked, ev.to)) {
+      } else if (ev.type === 'mint' && ev.to && trackedHolder(ev.to)) {
         events.push({
           kind: 'transfer',
           source,
@@ -144,7 +150,7 @@ export function classifyTransaction(tx: TransactionRecord, ctx: ClassifyContext)
           ...(tx.memo ? { memo: tx.memo } : {}),
         });
         handledDeltaKeys.add(`${ev.to}:${asset}`);
-      } else if (ev.type === 'burn' && ev.from && isTracked(ctx.tracked, ev.from)) {
+      } else if (ev.type === 'burn' && ev.from && trackedHolder(ev.from)) {
         events.push({
           kind: 'transfer',
           source,
@@ -156,7 +162,7 @@ export function classifyTransaction(tx: TransactionRecord, ctx: ClassifyContext)
           ...(tx.memo ? { memo: tx.memo } : {}),
         });
         handledDeltaKeys.add(`${ev.from}:${asset}`);
-      } else if (ev.type === 'clawback' && ev.from && isTracked(ctx.tracked, ev.from)) {
+      } else if (ev.type === 'clawback' && ev.from && trackedHolder(ev.from)) {
         events.push({
           kind: 'transfer',
           source,
@@ -196,7 +202,9 @@ export function classifyTransaction(tx: TransactionRecord, ctx: ClassifyContext)
         const opAsset = normalizeAsset(rawAsset);
         const units = readUnits(detail['amount'] ?? '0');
 
-        if (isTracked(ctx.tracked, dest)) {
+        const descriptor = parseAssetId(opAsset);
+        const issuer = descriptor.kind === 'classic' ? descriptor.issuer : undefined;
+        if (dest !== issuer && isTracked(ctx.tracked, dest)) {
           events.push({
             kind: 'transfer',
             source: receiverSource,
@@ -211,7 +219,7 @@ export function classifyTransaction(tx: TransactionRecord, ctx: ClassifyContext)
           });
           handledDeltaKeys.add(`${dest}:${opAsset}`);
         }
-        if (isTracked(ctx.tracked, src)) {
+        if (src !== issuer && isTracked(ctx.tracked, src)) {
           events.push({
             kind: 'transfer',
             source: opSource,
@@ -232,6 +240,50 @@ export function classifyTransaction(tx: TransactionRecord, ctx: ClassifyContext)
       case 'path_payment_strict_send':
       case 'path_payment_strict_receive': {
         const src = op.sourceAccount ?? tx.feePayer;
+        const dest = detail['destination'];
+        if (typeof dest === 'string' && dest && dest !== src && tx.deltasComplete) {
+          // Only attribute independently identified endpoint movements. Offer fills stay residual.
+          for (const incoming of [false, true]) {
+            const wallet = incoming ? dest : src;
+            if (!isTracked(ctx.tracked, wallet)) continue;
+            if (detail['destAsset'] === undefined || detail['sendAsset'] === undefined) continue;
+            const asset = normalizeAsset(detail[incoming ? 'destAsset' : 'sendAsset']);
+            const sides = tx.deltas.filter(
+              (d) =>
+                d.wallet === wallet &&
+                d.asset === asset &&
+                (d.opIndex === op.index || (tx.operations.length === 1 && d.opIndex === undefined)),
+            );
+            const side = sides[0];
+            if (sides.length !== 1 || !side) continue;
+            const units = incoming ? side.deltaUnits : -side.deltaUnits;
+            const exact = incoming ? detail['destAmount'] : detail['sendAmount'];
+            if (units <= 0n || (exact !== undefined && units !== readUnits(exact))) continue;
+            const limit = incoming ? detail['destMin'] : detail['sendMax'];
+            if (
+              limit !== undefined &&
+              (incoming ? units < readUnits(limit) : units > readUnits(limit))
+            )
+              continue;
+            events.push({
+              kind: 'transfer',
+              source: incoming ? receiverSource : opSource,
+              closeTime: ctx.closeTime,
+              wallet,
+              direction: incoming ? 'in' : 'out',
+              amount: amount(asset, units),
+              counterparty: incoming ? src : dest,
+              via: 'path_payment',
+              pathCounterAsset: normalizeAsset(detail[incoming ? 'sendAsset' : 'destAsset']),
+              ...muxedFields(
+                detail[incoming ? 'destinationMuxed' : 'sourceMuxed'],
+                detail[incoming ? 'sourceMuxed' : 'destinationMuxed'],
+              ),
+              ...(tx.memo ? { memo: tx.memo } : {}),
+            });
+          }
+          break;
+        }
         if (isTracked(ctx.tracked, src)) {
           const walletDeltas = opDeltas(tx, src, op.index);
           const givenDeltas = walletDeltas.filter((d) => d.deltaUnits < 0n);

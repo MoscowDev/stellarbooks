@@ -69,6 +69,10 @@ function counterpartyFields(counterparty: string | undefined): { counterparty?: 
 function isInternal(event: TransferEvent, ctx: MappingContext): boolean {
   return (
     event.counterparty !== undefined &&
+    !(
+      event.amount.asset.startsWith('classic:') &&
+      event.amount.asset.endsWith(':' + event.counterparty)
+    ) &&
     (event.counterparty === event.wallet || ctx.trackedWallets.has(event.counterparty))
   );
 }
@@ -140,7 +144,15 @@ export function standardRules(system: SystemAccounts, policy: StandardPolicy): M
             ...walletFields(e),
             ...counterpartyFields(e.counterparty),
           }),
-          line(system.internalTransfers, negate(signed), counterpartyFields(e.counterparty)),
+          line(
+            e.via === 'path_payment' &&
+              e.pathCounterAsset !== undefined &&
+              e.pathCounterAsset !== e.amount.asset
+              ? system.conversion
+              : system.internalTransfers,
+            negate(signed),
+            counterpartyFields(e.counterparty),
+          ),
         ];
       },
     }),

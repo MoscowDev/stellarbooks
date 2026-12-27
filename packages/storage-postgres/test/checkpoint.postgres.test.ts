@@ -1,8 +1,19 @@
 import { randomUUID } from 'node:crypto';
-import { amount, NATIVE_ASSET, reverseEntry, type JournalEntry } from '@stellarbooks/core';
+import {
+  freelancerTemplate,
+  amount,
+  NATIVE_ASSET,
+  reverseEntry,
+  type JournalEntry,
+} from '@stellarbooks/core';
 import { Pool } from 'pg';
 import { describe, expect, it } from 'vitest';
-import { createInMemoryRepository, createPostgresRepository, runMigrations } from '../src/index.js';
+import {
+  registerBook,
+  createInMemoryRepository,
+  createPostgresRepository,
+  runMigrations,
+} from '../src/index.js';
 
 const connectionString = process.env['STELLARBOOKS_TEST_DATABASE_URL'] ?? '';
 
@@ -14,6 +25,17 @@ describe.skipIf(connectionString === '')('PostgreSQL posting checkpoints', () =>
     try {
       await admin.query('CREATE SCHEMA ' + schema);
       await runMigrations(pool);
+      const { chart } = freelancerTemplate();
+      const register = () => registerBook(pool, 'Test', 'testnet', chart);
+      const [first, second] = await Promise.all([register(), register()]);
+      expect(first).toBe(second);
+      await expect(
+        registerBook(pool, 'Test', 'testnet', {
+          ...chart,
+          accounts: chart.accounts.map((a) => ({ ...a, name: a.name + ' changed' })),
+        }),
+      ).rejects.toThrow(/differs/);
+      expect(await register()).toBe(first);
       const book = await pool.query<{ id: number }>(
         "INSERT INTO book (name, network) VALUES ('Integration test', 'offline') RETURNING id",
       );

@@ -2,7 +2,7 @@ import { Asset, Networks, xdr } from '@stellar/stellar-sdk';
 import { expect, it } from 'vitest';
 import { tokenEvent } from '../src/deltas/sac.js';
 import { extractEvents } from '../src/index.js';
-import { freelancerTemplate, mapEvents, computeBalances } from '@stellarbooks/core';
+import { assetId, freelancerTemplate, mapEvents, computeBalances } from '@stellarbooks/core';
 
 const wallet = 'GAUAZT3ONH7S66SXB6HLFFV47RSK5SXYB5R3OTHQWR6RJNS4LC7VNTTH';
 const other = 'GDXLZDZE6MZ2VRUZALNXXDYVFOES7DUIOOVLGRYGXK7EVIBXTXRYRQFG';
@@ -42,10 +42,10 @@ it.each(['transfer', 'mint', 'burn', 'clawback'])(
     expect(tokenEvent(event(name, '-1'), Networks.TESTNET, trusted, true)).toBeUndefined();
   },
 );
-it('books the net custom token once without inventing a suspense offset', () => {
+it.each([true, false])('books net mint and burn once (SAC %s)', (sac) => {
   const contractEvents = [
-    tokenEvent(event('mint', '100'), Networks.TESTNET, trusted, true),
-    tokenEvent(event('burn', '40'), Networks.TESTNET, trusted, true),
+    tokenEvent(event('mint', '100', sac), Networks.TESTNET, trusted, true),
+    tokenEvent(event('burn', '40', sac), Networks.TESTNET, trusted, true),
   ].filter((v) => v !== undefined);
   const trackedWallets = new Set([wallet]);
   const events = extractEvents(
@@ -63,7 +63,15 @@ it('books the net custom token once without inventing a suspense offset', () => 
           successful: true,
           operations: [],
           deltasComplete: true,
-          deltas: [],
+          deltas: sac
+            ? [
+                {
+                  wallet,
+                  asset: assetId({ kind: 'classic', code: 'USD', issuer: other }),
+                  deltaUnits: 60n,
+                },
+              ]
+            : [],
           contractEvents,
         },
       ],

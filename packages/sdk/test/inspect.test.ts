@@ -1,8 +1,15 @@
 import { readFileSync } from 'node:fs';
-import { expect, it } from 'vitest';
-import { capture, inspect, verifyNative, recent } from '../src/index.js';
+import { vi, afterEach, expect, it } from 'vitest';
+import {
+  issuedSnapshot,
+  verifyIssued,
+  capture,
+  inspect,
+  verifyNative,
+  recent,
+} from '../src/index.js';
 import { decodeLedger } from '@stellarbooks/stellar-ingest';
-import { Networks } from '@stellar/stellar-sdk';
+import { rpc, xdr, Networks } from '@stellar/stellar-sdk';
 const fixture = JSON.parse(
   readFileSync(new URL('../../../fixtures/data/testnet-ledger.json', import.meta.url), 'utf8'),
 ) as { ledger: { metadataXdr: string } };
@@ -53,4 +60,59 @@ it('rejects invalid addresses, gaps, wrong networks and unbounded queries', asyn
   expect(() => inspect([ledger, ledger], wallet)).toThrow(/consecutive/);
   expect(() => inspect([{ ...ledger, network: 'pubnet' }], wallet)).toThrow(/testnet/);
   await expect(recent(wallet, 100, 11)).rejects.toThrow(/interval/);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+it('reads both keys at one height, distinguishing missing, zero and wrong issuer', async () => {
+  const issuer = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
+  const recorded = JSON.parse(
+    readFileSync(new URL('./issued-testnet.json', import.meta.url), 'utf8'),
+  ) as { latestLedger: number; entries: { key: string; xdr: string }[] };
+  const entries = recorded.entries.map((e) => ({
+    key: xdr.LedgerKey.fromXdr(e.key, 'base64'),
+    val: xdr.LedgerEntryData.fromXdr(e.xdr, 'base64'),
+  }));
+  const network = vi
+    .spyOn(rpc.Server.prototype, 'getNetwork')
+    .mockResolvedValue({ passphrase: Networks.TESTNET, protocolVersion: '30' });
+  const get = vi
+    .spyOn(rpc.Server.prototype, 'getLedgerEntries')
+    .mockResolvedValue({ latestLedger: recorded.latestLedger, entries });
+  const read = () => issuedSnapshot(wallet, 'USDC', issuer);
+  const snapshot = await read();
+  expect(get.mock.calls[0]).toHaveLength(2);
+  expect(snapshot.units).toBe(2428359619n);
+  const other = 'GAUAZT3ONH7S66SXB6HLFFV47RSK5SXYB5R3OTHQWR6RJNS4LC7VNTTH';
+  await expect(issuedSnapshot(wallet, 'USDC', other)).rejects.toThrow(/issuer/);
+  get.mockResolvedValue({
+    latestLedger: recorded.latestLedger,
+    entries: entries.filter((e) => e.val.type === 'account'),
+  });
+  const absent = await read();
+  expect(absent.units).toBeNull();
+  const opening = { ...snapshot, ledger: report.start - 1, units: 0n };
+  const closing = { ...snapshot, ledger: report.end, units: 20n };
+  const activity = {
+    ...report,
+    movement: [{ asset: snapshot.asset, journal: 20n, observed: 20n, difference: 0n }],
+  };
+  expect(verifyIssued(activity, opening, closing).matched).toBe(true);
+  expect(verifyIssued(activity, opening, { ...closing, units: 21n }).difference).toBe(-1n);
+  expect(verifyIssued(activity, { ...opening, units: null }, closing)).toMatchObject({
+    matched: false,
+    difference: null,
+  });
+  expect(() => verifyIssued(activity, opening, { ...closing, ledger: report.end + 1 })).toThrow(
+    /boundaries/,
+  );
+  expect(() =>
+    verifyIssued(activity, opening, {
+      ...closing,
+      asset: ('classic:USDC:' + other) as typeof snapshot.asset,
+    }),
+  ).toThrow(/asset/);
+  network.mockResolvedValue({ passphrase: Networks.PUBLIC, protocolVersion: '30' });
+  await expect(read()).rejects.toThrow(/network/);
 });

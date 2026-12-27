@@ -25,3 +25,9 @@ Run `node examples/evidence.mjs` from the repository root to exercise all captur
 - JSON quantities are decimal strings. CSV uses the reports package's spreadsheet escaping by default.
 
 To prepare offline distribution, run `pnpm --filter @stellarbooks/core --filter @stellarbooks/reports --filter @stellarbooks/stellar-ingest --filter @stellarbooks/sdk pack --pack-destination <absolute-directory>` after building. Install all four tarballs together in a clean ESM project with access to the Stellar SDK dependency. No registry publication is implied.
+
+## Live issued balances
+
+Call `issuedSnapshot(wallet, code, issuer)` twice across a ledger close. For a gap of 1 to 10 ledgers, call `recent(wallet, closing.ledger, closing.ledger - opening.ledger)` and pass the report to `verifyIssued(report, opening, closing)`. Retry if both samples have the same height. Use the same trusted testnet RPC URL throughout. Each snapshot reads both keys together. The provider supplies the network and state without an independent cryptographic proof.
+
+A missing trustline returns null units and produces a null difference and a failed match. Zero is a measured balance. Difference equals opening plus journal movement minus closing in exact minor units. The offline test replays account and USDC trustline XDR recorded at testnet ledger 6439107.
