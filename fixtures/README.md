@@ -65,3 +65,9 @@ golden fixture should:
 3. Assert source keys, lines and amounts exactly, so a one-unit change fails the test.
 
 `tools/fixture-gen` (`capture.js`) captures real ledgers from live testnet traffic without keys.
+
+## Public SAC captures
+
+Run `node tools/capture-sac.mjs 6467177` after building while the public testnet provider retains the ledger. The stored file includes the RPC URL, capture time, ledger hash and original close metadata. The SDK regression tests pin the account, asset, contract and transaction hash.
+
+- `sac-6467177.json` records transaction 27, `4f844cfb263bff04ea6ef4d3955b6cc4943b3b1152e45e5ddb93ad0f1561eeb4`. Contract `CAHB3HZOSCCMSPMQVQJRM6BLSSIFONUCABZ64QNHYFKAGTVO2JFESJVH` emitted a mint for 1,000 TESTUSD. At seven decimals this gives +10,000,000,000 minor units. The operation's independently decoded trustline delta agrees.

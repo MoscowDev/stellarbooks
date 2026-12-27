@@ -1,5 +1,7 @@
 # Trace suspense entries in the explorer
 
+**Status** Implemented in the Review example. Verify with node explorer/smoke.mjs and the [browser check](../tools/browser-check.mjs).
+
 **Complexity** Medium
 
 A balanced report can still contain a movement that needs classification. Add an exceptions view in `explorer/app.mjs` using the suspense account from the SDK chart. Include source hash, asset, signed minor units and the event reason. Preserve the full journal and use text nodes for untrusted content.

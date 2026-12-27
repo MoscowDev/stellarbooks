@@ -20,19 +20,36 @@
         <p>Trace a wallet’s movements from Stellar transactions to journal entries.</p>
         <form>
           <input
+            name="wallet"
             aria-label="Testnet public account"
             placeholder="Testnet public address · G…"
             required
             pattern="G[A-Z2-7]{55}"
             maxlength="56"
-          /><button>Watch next ledger →</button>
+          />
+          <input
+            name="code"
+            aria-label="Optional asset code"
+            placeholder="USDC"
+            maxlength="12"
+            pattern="[a-zA-Z0-9]{1,12}"
+          />
+          <input
+            name="issuer"
+            aria-label="Asset issuer"
+            placeholder="Issuer G..."
+            maxlength="56"
+            pattern="G[A-Z2-7]{55}"
+          />
+          <button>Watch next ledger →</button>
         </form>
         <p class="hint">
-          Live checks read two account snapshots and can take several seconds. Only enter a public
-          address.
+          Leave code and issuer blank for XLM alone. Add both for a trustline check at the same
+          ledger heights. Only use public testnet addresses.
         </p>
         <nav aria-label="Captured examples">
-          Captured ledger <button>Exchange</button><button>Payment</button><button>Soroban</button>
+          Examples <button>Exchange</button><button>Payment</button><button>Soroban</button
+          ><button>Review</button><button>Merchant</button>
         </nav>
       </section>
       <p id="status" role="status"></p>
@@ -47,7 +64,7 @@
         <div id="stats"></div>
         <div id="tabs">
           <button>Journal</button><button>Trial balance</button><button>Wallet ledger</button
-          ><button>Reconciliation</button><button>Events</button>
+          ><button>Reconciliation</button><button>Exceptions</button><button>Events</button>
         </div>
         <div id="view"></div>
         <p class="hint">

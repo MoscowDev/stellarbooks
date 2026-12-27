@@ -84,6 +84,17 @@ export function inspect(ledgers: readonly LedgerCloseMetaRecord[], wallet: strin
     walletLedger: generalLedger(entries, chart.system.wallets).rows,
     movement,
     eventOnly,
+    exceptions: entries.flatMap((e) =>
+      e.lines
+        .filter((l) => l.account === chart.system.suspense)
+        .map((l) => ({
+          postingKey: e.postingKey,
+          hash: e.source?.txHash ?? '',
+          asset: l.amount.asset,
+          suspenseUnits: l.amount.units,
+          reason: e.meta?.['unclassifiedReason'] ?? e.description,
+        })),
+    ),
     suspense: entries.filter((e) => e.lines.some((l) => l.account === chart.system.suspense))
       .length,
     matched: movement.length > 0 && movement.every((m) => m.difference === 0n),
@@ -179,7 +190,7 @@ export async function issuedSnapshot(
   code: string,
   issuer: string,
   url = 'https://soroban-testnet.stellar.org',
-): Promise<IssuedSnapshot> {
+): Promise<IssuedSnapshot & { nativeUnits: bigint }> {
   validate(wallet);
   validate(issuer);
   if (wallet === issuer) throw new Error('Issuer has no own trustline');
@@ -195,7 +206,7 @@ export async function issuedSnapshot(
   );
   if (!Number.isSafeInteger(latestLedger) || latestLedger < 1)
     throw new Error('Invalid RPC height');
-  let account = false,
+  let nativeUnits: bigint | undefined,
     units: bigint | null = null;
   for (const { val } of entries) {
     if (
@@ -203,13 +214,13 @@ export async function issuedSnapshot(
       StrKey.encodeEd25519PublicKey(val.value.accountId.value.value) !== wallet
     )
       throw new Error('Unexpected RPC account');
-    if (val.type === 'account' && !account) account = true;
+    if (val.type === 'account' && nativeUnits === undefined) nativeUnits = val.value.balance;
     else if (val.type === 'trustline' && units === null && val.value.asset.equals(expected))
       units = val.value.balance;
     else throw new Error('Unexpected RPC entry or issuer');
   }
-  if (!account) throw new Error('Account unavailable on testnet');
-  return { network: 'testnet', wallet, asset, ledger: latestLedger, units };
+  if (nativeUnits === undefined) throw new Error('Account unavailable on testnet');
+  return { network: 'testnet', wallet, asset, ledger: latestLedger, units, nativeUnits };
 }
 
 /** Compare only like-for-like issued balances at the exact interval boundaries. */

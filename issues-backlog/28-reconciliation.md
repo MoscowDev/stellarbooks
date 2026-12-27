@@ -1,5 +1,7 @@
 # Compare issued asset movements with RPC trustline snapshots
 
+**Status** Implemented in the SDK and explorer. See the [live check](../docs/VERIFICATION.md) and packages/sdk/test/inspect.test.ts.
+
 **Complexity** High
 
 Extend the live XLM check in `packages/sdk/src/index.ts` for a caller-selected classic asset. Read the account and trustline at one RPC height per snapshot. Preserve the existing native API. Exclude persistence and arbitrary historical lookup.

@@ -3,6 +3,7 @@ import { capture, inspect, toJson } from '../packages/sdk/dist/index.js';
 const dir = new URL('../fixtures/data/', import.meta.url);
 const files = [
   'testnet-ledger.json',
+  'sac-6467177.json',
   ...readdirSync(new URL('captured/', dir))
     .filter((f) => f.endsWith('.json'))
     .sort()
@@ -17,8 +18,10 @@ const totals = {
   contractTransferSides: 0,
   mismatches: 0,
 };
+const timings = [];
 const start = performance.now();
 for (const file of files) {
+  const before = performance.now();
   const ledger = capture(JSON.parse(readFileSync(new URL(file, dir))).ledger.metadataXdr);
   totals.ledgers++;
   totals.transactions += ledger.transactions.length;
@@ -40,8 +43,16 @@ for (const file of files) {
       totals.mismatches++;
     }
   }
+  timings.push(performance.now() - before);
 }
+timings.sort((a, b) => a - b);
 console.log(
-  toJson({ ...totals, elapsedMs: Math.round(performance.now() - start), node: process.version }),
+  toJson({
+    ...totals,
+    p50LedgerMs: Math.round(timings[Math.ceil(timings.length / 2) - 1]),
+    slowestLedgerMs: Math.round(timings.at(-1)),
+    elapsedMs: Math.round(performance.now() - start),
+    node: process.version,
+  }),
 );
 if (totals.mismatches) process.exitCode = 1;

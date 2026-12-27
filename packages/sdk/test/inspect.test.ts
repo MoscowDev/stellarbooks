@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { vi, afterEach, expect, it } from 'vitest';
 import {
+  toCsv,
   issuedSnapshot,
   verifyIssued,
   capture,
@@ -83,6 +84,7 @@ it('reads both keys at one height, distinguishing missing, zero and wrong issuer
   const read = () => issuedSnapshot(wallet, 'USDC', issuer);
   const snapshot = await read();
   expect(get.mock.calls[0]).toHaveLength(2);
+  expect(typeof snapshot.nativeUnits).toBe('bigint');
   expect(snapshot.units).toBe(2428359619n);
   const other = 'GAUAZT3ONH7S66SXB6HLFFV47RSK5SXYB5R3OTHQWR6RJNS4LC7VNTTH';
   await expect(issuedSnapshot(wallet, 'USDC', other)).rejects.toThrow(/issuer/);
@@ -115,4 +117,75 @@ it('reads both keys at one height, distinguishing missing, zero and wrong issuer
   ).toThrow(/asset/);
   network.mockResolvedValue({ passphrase: Networks.PUBLIC, protocolVersion: '30' });
   await expect(read()).rejects.toThrow(/network/);
+});
+
+it('keeps signed suspense amounts exact and links them to their original posting', () => {
+  const rawClaim = JSON.parse(
+    readFileSync(
+      new URL('../../../fixtures/data/captured/claimable_balance-5919620.json', import.meta.url),
+      'utf8',
+    ),
+  ) as typeof fixture;
+  const claim = capture(rawClaim.ledger.metadataXdr);
+  const holder = 'GDKYN3E5DRQA37SE72FVIIXCKIS3N4AWHI65UQIYUOMWWQOGOBIDXSBJ';
+  const original = inspect([claim], holder);
+  expect(original.exceptions).toHaveLength(1);
+  expect(original.exceptions[0]).toMatchObject({
+    postingKey: original.entries[0]?.postingKey,
+    suspenseUnits: -5000000n,
+    hash: '712eca5acaeb961bb8b39cd9384f159f70571c387ab0b6a0e3a833ff532a594f',
+  });
+  const rows = original.exceptions.map((x) => ({ ...x, suspenseUnits: -9007199254740993n }));
+  const csv = toCsv(rows, ['suspenseUnits']);
+  expect(BigInt(csv.split('\r\n')[1]?.replaceAll('"', '') ?? '')).toBe(-9007199254740993n);
+  expect(inspect([claim], holder).entries).toEqual(original.entries);
+});
+
+it('books the captured TESTUSD mint once against its trustline change', () => {
+  const file = JSON.parse(
+    readFileSync(new URL('../../../fixtures/data/sac-6467177.json', import.meta.url), 'utf8'),
+  ) as typeof fixture;
+  const mint = capture(file.ledger.metadataXdr);
+  expect(mint.sequence).toBe(6467177);
+  const tx = mint.transactions.find((t) => t.txIndex === 27);
+  const recipient = 'GCPM6R2CZ7ZFAWWXRCVQ3T64TNRDNWNSE6O2665JA3BIDZI4MEOUWW4E';
+  const asset = 'classic:TESTUSD:GDPV6HSAEQXS3SVTI7H3JL37Y24R6YNBG6C2LDTRMKWOHULTG3A7WAX5';
+  expect(tx?.txHash).toBe('4f844cfb263bff04ea6ef4d3955b6cc4943b3b1152e45e5ddb93ad0f1561eeb4');
+  expect(tx?.contractEvents).toContainEqual({
+    type: 'mint',
+    contractId: 'CAHB3HZOSCCMSPMQVQJRM6BLSSIFONUCABZ64QNHYFKAGTVO2JFESJVH',
+    asset,
+    to: recipient,
+    amountUnits: 10000000000n,
+  });
+  expect(tx?.deltas).toContainEqual({
+    wallet: recipient,
+    asset,
+    deltaUnits: 10000000000n,
+    opIndex: 0,
+  });
+  const result = inspect([mint], recipient);
+  expect(
+    result.events.filter(
+      (e) => e.source.txIndex === 27 && e.kind === 'transfer' && e.via === 'contract_mint',
+    ),
+  ).toHaveLength(1);
+  expect(
+    result.entries.filter(
+      (e) => e.source?.txIndex === 27 && e.lines.some((l) => l.amount.asset === asset),
+    ),
+  ).toHaveLength(1);
+  expect(result.matched).toBe(true);
+
+  if (!tx) throw new Error('Missing mint');
+  const altered = {
+    ...mint,
+    transactions: [
+      { ...tx, deltas: tx.deltas.map((d) => ({ ...d, deltaUnits: d.deltaUnits + 1n })) },
+    ],
+  };
+  expect(inspect([altered], recipient).exceptions).toMatchObject([{ asset, suspenseUnits: -1n }]);
+  const failed = { ...mint, transactions: [{ ...tx, successful: false, deltas: [] }] };
+  expect(inspect([failed], recipient).events.some((e) => e.kind === 'transfer')).toBe(false);
+  expect(inspect([mint], recipient).entries).toEqual(result.entries);
 });

@@ -31,3 +31,5 @@ To prepare offline distribution, run `pnpm --filter @stellarbooks/core --filter 
 Call `issuedSnapshot(wallet, code, issuer)` twice across a ledger close. For a gap of 1 to 10 ledgers, call `recent(wallet, closing.ledger, closing.ledger - opening.ledger)` and pass the report to `verifyIssued(report, opening, closing)`. Retry if both samples have the same height. Use the same trusted testnet RPC URL throughout. Each snapshot reads both keys together. The provider supplies the network and state without an independent cryptographic proof.
 
 A missing trustline returns null units and produces a null difference and a failed match. Zero is a measured balance. Difference equals opening plus journal movement minus closing in exact minor units. The offline test replays account and USDC trustline XDR recorded at testnet ledger 6439107.
+
+The returned `nativeUnits` field holds the XLM balance read at that same height. For exception review, `inspect` exposes `exceptions` with the posting key, transaction hash, asset, signed suspense units and reason. Join by posting key because one transaction can have multiple entries.

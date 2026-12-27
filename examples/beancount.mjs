@@ -1,3 +1,4 @@
+import { merchant } from '../explorer/merchant.mjs';
 // Export a captured exchange to a standalone Beancount journal.
 import { readFileSync } from 'node:fs';
 import { capture, inspect } from '../packages/sdk/dist/index.js';
@@ -6,10 +7,12 @@ const { chart } = freelancerTemplate();
 const fixture = JSON.parse(
   readFileSync(new URL('../fixtures/data/testnet-ledger.json', import.meta.url)),
 );
-const report = inspect(
-  [capture(fixture.ledger.metadataXdr)],
-  'GAUAZT3ONH7S66SXB6HLFFV47RSK5SXYB5R3OTHQWR6RJNS4LC7VNTTH',
-);
+const report = process.argv.includes('--merchant')
+  ? merchant()
+  : inspect(
+      [capture(fixture.ledger.metadataXdr)],
+      'GAUAZT3ONH7S66SXB6HLFFV47RSK5SXYB5R3OTHQWR6RJNS4LC7VNTTH',
+    );
 const currencies = new Map([
   ['native', 'XLM'],
   ['classic:USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5', 'USDC'],
@@ -39,6 +42,7 @@ function value({ units, asset }) {
     currency
   );
 }
+if (report.synthetic) console.log('; Synthetic merchant example ' + report.invoice.id);
 const day = report.closed.slice(0, 10);
 for (const row of new Set(report.trial.map((r) => account(r.account))))
   console.log(day, 'open', row);

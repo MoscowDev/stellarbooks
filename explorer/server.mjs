@@ -1,19 +1,17 @@
+import { merchant } from './merchant.mjs';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
-import { setTimeout as wait } from 'node:timers/promises';
-import {
-  capture,
-  inspect,
-  nativeSnapshot,
-  recent,
-  verifyNative,
-  toJson,
-  toCsv,
-} from '../packages/sdk/dist/index.js';
+import { watch, exportReport } from './watch.mjs';
+import { capture, inspect } from '../packages/sdk/dist/index.js';
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const ledger = capture(JSON.parse(read('../fixtures/data/testnet-ledger.json')).ledger.metadataXdr);
+const claim = capture(
+  JSON.parse(read('../fixtures/data/captured/claimable_balance-5919620.json')).ledger.metadataXdr,
+);
 const samples = {
+  Merchant: null,
+  Review: 'GDKYN3E5DRQA37SE72FVIIXCKIS3N4AWHI65UQIYUOMWWQOGOBIDXSBJ',
   Exchange: 'GAUAZT3ONH7S66SXB6HLFFV47RSK5SXYB5R3OTHQWR6RJNS4LC7VNTTH',
   Payment: 'GDXLZDZE6MZ2VRUZALNXXDYVFOES7DUIOOVLGRYGXK7EVIBXTXRYRQFG',
   Soroban: 'GBTQA6F4QWMC4IK7L4NO5H57J336NM7UB4GGZEZTGSGKWPX2DYVPBRY6',
@@ -24,23 +22,6 @@ const assets = new Map([
   ['/style.css', ['text/css', 'style.css']],
 ]);
 let busy = false;
-async function live(wallet) {
-  if (busy) throw new Error('A live check is already running. Try again shortly.');
-  busy = true;
-  try {
-    const opening = await nativeSnapshot(wallet);
-    for (let i = 0; i < 5; i++) {
-      await wait(2200);
-      const closing = await nativeSnapshot(wallet);
-      if (closing.ledger === opening.ledger) continue;
-      const report = await recent(wallet, closing.ledger, closing.ledger - opening.ledger);
-      return { ...report, native: verifyNative(report, opening, closing) };
-    }
-    throw new Error('No new ledger observed. Try again.');
-  } finally {
-    busy = false;
-  }
-}
 export const server = createServer(async (req, res) => {
   res.setHeader(
     'Content-Security-Policy',
@@ -62,17 +43,26 @@ export const server = createServer(async (req, res) => {
     const wallet = searchParams.get('wallet');
     if (sample !== null && !Object.hasOwn(samples, sample))
       return send(400, 'text/plain', 'Unknown sample');
-    const report = sample ? inspect([ledger], samples[sample]) : await live(wallet ?? '');
-    const csv = toCsv(report.walletLedger, [
-      'date',
-      'postingKey',
-      'accountCode',
-      'asset',
-      'debit',
-      'credit',
-      'balance',
-    ]);
-    send(200, 'application/json', toJson({ report, csv }));
+    if (!sample) {
+      if (busy) return send(429, 'text/plain', 'Live check in progress.');
+      busy = true;
+      try {
+        return send(
+          200,
+          'application/json',
+          JSON.stringify(
+            await watch(wallet ?? '', searchParams.get('code'), searchParams.get('issuer')),
+          ),
+        );
+      } finally {
+        busy = false;
+      }
+    }
+    const report =
+      sample === 'Merchant'
+        ? merchant()
+        : inspect([sample === 'Review' ? claim : ledger], samples[sample]);
+    send(200, 'application/json', JSON.stringify(exportReport(report)));
   } catch (error) {
     console.error(error.message);
     send(

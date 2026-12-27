@@ -18,11 +18,32 @@ function table(rows, cols, parent = view) {
     for (const c of cols) node('td', r[c], tr);
   }
 }
+function outcome(n) {
+  return n.opening.units === null || n.closing.units === null
+    ? 'Missing trustline'
+    : n.matched
+      ? 'Match'
+      : 'Mismatch';
+}
+function download(data, filename, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: mime }));
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
 function render() {
   const r = current.report;
   view.replaceChildren();
   for (const b of document.querySelectorAll('#tabs button'))
     b.setAttribute('aria-pressed', b.textContent === tab);
+  if (r.synthetic) {
+    node('h3', 'Synthetic example / Invoice ' + r.invoice.id + ' matched');
+    node(
+      'p',
+      'Received 100 USDC. Exchanged 25 USDC for 100 XLM and paid a 0.0000100 XLM fee. Starting with 10 XLM, the merchant closes with 109.9999900 XLM and 75 USDC. All transactions and snapshots are simulated.',
+    );
+  }
   switch (tab) {
     case 'Journal':
       if (!r.entries.length) node('p', 'No postings in this interval.');
@@ -30,7 +51,7 @@ function render() {
         const d = node('details', '');
         d.open = i === 0;
         node('summary', e.description, d);
-        const link = node('a', e.source.txHash, d);
+        const link = node(r.synthetic ? 'code' : 'a', e.source.txHash, d);
         link.href = 'https://stellar.expert/explorer/testnet/tx/' + e.source.txHash;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
@@ -57,20 +78,53 @@ function render() {
       node('p', 'Both sides use the same ledger metadata. Difference = journal − observed.');
       table(r.movement, ['asset', 'journal', 'observed', 'difference']);
       if (r.native) {
-        node('h3', 'Independent XLM account check');
-        const n = r.native;
+        node('h3', r.synthetic ? 'Simulated balance checks' : 'Independent RPC snapshots');
+        node(
+          'p',
+          'Opening ledger ' +
+            r.native.opening.ledger +
+            ' to closing ledger ' +
+            r.native.closing.ledger,
+        );
         table(
-          [
-            {
-              opening: n.opening.units,
-              expected: n.expected,
-              closing: n.closing.units,
-              difference: n.difference,
-            },
-          ],
-          ['opening', 'expected', 'closing', 'difference'],
+          [r.native, r.issued].filter(Boolean).map((n) => ({
+            asset: n.opening.asset ?? 'XLM',
+            opening: n.opening.units ?? 'Missing',
+            expected: n.expected ?? 'Unavailable',
+            closing: n.closing.units ?? 'Missing',
+            difference: n.difference ?? 'Unavailable',
+            status: outcome(n),
+          })),
+          ['asset', 'opening', 'expected', 'closing', 'difference', 'status'],
         );
       } else node('p', 'Independent account snapshots are available in live mode only.');
+      break;
+    case 'Exceptions':
+      if (!r.exceptions.length) {
+        node('p', 'No suspense postings in this interval.');
+        break;
+      }
+      node(
+        'p',
+        'Signed amounts below are on the suspense side of each entry. Select a transaction to inspect its journal lines.',
+      );
+      node('button', 'Download exceptions CSV').onclick = () =>
+        download(current.exceptionsCsv, 'exceptions-' + r.end + '.csv', 'text/csv');
+      for (const x of r.exceptions) {
+        node('h3', x.reason);
+        node('p', x.suspenseUnits + ' | ' + x.asset);
+        node('button', x.hash).onclick = () => {
+          tab = 'Journal';
+          render();
+          const target =
+            view.querySelectorAll('details')[
+              r.entries.findIndex((e) => e.postingKey === x.postingKey)
+            ];
+          target.open = true;
+          target.querySelector('summary').focus();
+          target.scrollIntoView({ block: 'center' });
+        };
+      }
       break;
     case 'Events':
       node('pre', JSON.stringify(r.events, null, 2));
@@ -86,7 +140,7 @@ async function load(query, sample) {
   try {
     if (import.meta.env?.PROD && !sample) {
       const { watch } = await import('./watch.mjs');
-      current = await watch(query.wallet);
+      current = await watch(query.wallet, query.code, query.issuer);
     } else {
       const res = await fetch(
         import.meta.env?.PROD ? './' + sample + '.json' : '/report?' + new URLSearchParams(query),
@@ -97,7 +151,7 @@ async function load(query, sample) {
     }
     const r = current.report;
     $('#title').textContent =
-      (sample ? sample + ' · Captured' : 'Live') +
+      (sample ? sample + (r.synthetic ? ' / Simulated' : ' / Captured') : 'Live') +
       ' #' +
       r.start +
       (r.end === r.start ? '' : ' – ' + r.end);
@@ -108,12 +162,17 @@ async function load(query, sample) {
       ['Assets', r.movement.length],
       ['In suspense', r.suspense],
       ['Decoded changes', r.matched ? 'Match' : r.movement.length ? 'Mismatch' : 'No activity'],
+      ...(r.issued
+        ? [[r.issued.opening.asset.split(':')[1] + ' trustline', outcome(r.issued)]]
+        : []),
       ...(r.native ? [['XLM snapshots', r.native.matched ? 'Match' : 'Mismatch']] : []),
     ]) {
       node('b', value, node('div', label, $('#stats')));
     }
     for (const b of document.querySelectorAll('nav button'))
       b.setAttribute('aria-pressed', b.textContent === sample);
+    tab =
+      sample === 'Review' ? 'Exceptions' : sample && !r.synthetic ? 'Journal' : 'Reconciliation';
     render();
     $('article').hidden = false;
     $('#status').textContent = '';
@@ -132,18 +191,19 @@ for (const b of document.querySelectorAll('#tabs button'))
   };
 $('form').onsubmit = (e) => {
   e.preventDefault();
-  load({ wallet: $('input').value });
+  const query = Object.fromEntries(new FormData(e.target));
+  if (Boolean(query.code) !== Boolean(query.issuer) || query.wallet === query.issuer) {
+    $('#status').textContent = 'Enter both code and issuer. Issuer must differ from the wallet.';
+    return;
+  }
+  load(query);
 };
 for (const ext of ['json', 'csv'])
   $('#' + ext).onclick = () => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(
-      new Blob([ext === 'csv' ? current.csv : JSON.stringify(current.report, null, 2)], {
-        type: ext === 'csv' ? 'text/csv' : 'application/json',
-      }),
+    download(
+      ext === 'csv' ? current.csv : JSON.stringify(current.report, null, 2),
+      'stellarbooks-' + current.report.end + '.' + ext,
+      ext === 'csv' ? 'text/csv' : 'application/json',
     );
-    a.download = 'stellarbooks-' + current.report.end + '.' + ext;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
 load({ sample: 'Exchange' }, 'Exchange');

@@ -11,7 +11,7 @@ node examples/beancount.mjs > exchange.bean
 bean-check exchange.bean
 ```
 
-Use UTF-8 or ASCII output. On Windows PowerShell use `node examples/beancount.mjs | Set-Content -Encoding ascii exchange.bean`. Verified with Beancount 3.2.3.
+Use UTF-8 or ASCII output. On Windows PowerShell use `node examples/beancount.mjs | Set-Content -Encoding ascii exchange.bean`. Verified with Beancount 3.2.3. Run `node examples/beancount.mjs --merchant` for the synthetic invoice example. The [verification guide](VERIFICATION.md) checks both sets of wallet movements with Beancount.
 
 ## LiquiVault
 

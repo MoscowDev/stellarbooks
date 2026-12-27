@@ -11,9 +11,9 @@ explorer use public data and need no secret keys.
 
 ## Try the explorer
 
-[Launch the public explorer](https://moscowdev.github.io/stellarbooks/) · [Download the alpha packages](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.1) · [Integration examples](docs/INTEGRATIONS.md)
+[Launch the public explorer](https://moscowdev.github.io/stellarbooks/) · [Build the SDK](packages/sdk/README.md) · [Integration examples](docs/INTEGRATIONS.md)
 
-The public build loads three captured reports. Live queries run in your browser and send your public
+The explorer includes four captured examples and a simulated merchant. Live queries run in your browser and send your public
 account to the Stellar testnet RPC provider. For local development follow the steps below.
 
 With Node 22.13+ and pnpm 11 installed, run
@@ -24,13 +24,17 @@ pnpm run explorer
 ```
 
 Open [localhost](http://127.0.0.1:4173). Select **Soroban**, expand a journal entry and open
-**Reconciliation**. All three captured examples work offline after installation.
-For a live check, enter an existing testnet G address. The explorer compares XLM snapshots before
-and after the next ledger interval. Other assets use decoded changes only. The server is for local use.
+**Reconciliation**. The examples work offline after installation.
 
-**Reproduce the evidence** with `node examples/evidence.mjs` after building. Across ten captured testnet
-ledgers and 222 transactions, 348 single-wallet intervals produced 490 entries including 3 in suspense.
-All 348 matched decoded movements. This measures bookkeeping consistency, not independent chain state
+- **Review** opens a captured USDC suspense posting in ledger 5919620. Download the exceptions CSV or select its hash to focus the corresponding journal entry. The signed amount belongs to the suspense account.
+- **Merchant** simulates invoice INV-100, a 100 USDC payment, a partial exchange and a fee. Compare both closing balances and export the report as JSON. No funds move.
+- **Live** requires a public testnet G address. Enter a code and the exact issuer to check both XLM and the trustline. The provider supplies both balances at each ledger boundary. A missing trustline gives no verdict. A zero balance is a valid observation. A different issuer identifies a different asset. RPC errors stop the check. No historical proof is implied.
+
+Run `node explorer/smoke.mjs` after building to check all examples. See the [verification guide](docs/VERIFICATION.md) for benchmarks and independent accounting checks.
+
+**Reproduce the evidence** with `node examples/evidence.mjs` after building. Across eleven captured testnet
+ledgers and 250 transactions, 390 single-wallet intervals produced 537 entries including 5 in suspense.
+All 390 matched decoded movements. This measures bookkeeping consistency, not independent chain state
 or business classification accuracy. See the [SDK guide](packages/sdk/README.md).
 
 ## How it works

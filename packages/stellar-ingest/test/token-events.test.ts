@@ -9,12 +9,19 @@ const other = 'GDXLZDZE6MZ2VRUZALNXXDYVFOES7DUIOOVLGRYGXK7EVIBXTXRYRQFG';
 const contract = 'CCS2SLLUZL6NTDK6FJWACLR3ZBO6I6F4C5SUYKF47GHMV576NZS5AXIS';
 const trusted = new Set([contract]);
 const issued = new Asset('USD', other);
-function event(name: string, amount: string, sac = false, mapped = false) {
+function event(
+  name: string,
+  amount: string,
+  sac = false,
+  mapped = false,
+  label = 'USD:',
+  type = 'contract',
+) {
   const topics = [
     { symbol: name },
     { address: wallet },
     ...(name === 'transfer' ? [{ address: other }] : []),
-    ...(sac ? [{ string: 'USD:' + other }] : []),
+    ...(sac ? [{ string: label + other }] : []),
   ];
   const data = mapped
     ? { map: [{ key: { symbol: 'amount' }, val: { i128: amount } }] }
@@ -22,7 +29,7 @@ function event(name: string, amount: string, sac = false, mapped = false) {
   return xdr.ContractEvent.fromJson({
     ext: 'v0',
     contract_id: sac ? issued.contractId(Networks.TESTNET) : contract,
-    type: 'contract',
+    type,
     body: { v0: { topics, data } },
   });
 }
@@ -38,6 +45,17 @@ it.each(['transfer', 'mint', 'burn', 'clawback'])(
     expect(tokenEvent(custom, Networks.TESTNET, new Set(), true)).toBeUndefined();
     const sac = event(name, '12', true);
     expect(tokenEvent(sac, Networks.TESTNET, trusted, true)?.asset).toBe('classic:USD:' + other);
+    expect(
+      tokenEvent(event(name, '12', true, false, 'EUR:'), Networks.TESTNET, trusted, true),
+    ).toBeUndefined();
+    expect(
+      tokenEvent(
+        event(name, '12', true, false, 'USD:', 'diagnostic'),
+        Networks.TESTNET,
+        trusted,
+        true,
+      ),
+    ).toBeUndefined();
     expect(tokenEvent(sac, Networks.PUBLIC, trusted, true)).toBeUndefined();
     expect(tokenEvent(event(name, '-1'), Networks.TESTNET, trusted, true)).toBeUndefined();
   },

@@ -188,3 +188,22 @@ pre {
     padding: 4px 8px;
   }
 }
+
+input[name='code'] {
+  flex: 0 1 105px;
+}
+#view a,
+td {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  form input,
+  input[name='code'] {
+    flex: 1 1 100%;
+  }
+}
+
+#view button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

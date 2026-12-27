@@ -1,5 +1,7 @@
 # Verify SAC mint and burn with captured testnet ledgers
 
+**Status** Mint coverage is in packages/sdk/test/inspect.test.ts. Remaining work is a verified burn from a successful host function invocation. Classic payments to issuers do not exercise this path.
+
 **Complexity** High
 
 The opt-in decoder in `packages/stellar-ingest/src/deltas/sac.ts` has synthetic event coverage. Add independently captured testnet evidence for mint and burn. Use public ledger metadata only. Include the ledger sequence, transaction hash, emitting contract and a short derivation of the expected amount for each case. Exclude custom tokens and clawbacks.
