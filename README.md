@@ -11,6 +11,29 @@ explorer use public data and need no secret keys.
 
 [Download the alpha release](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.1) | [Search the API](https://moscowdev.github.io/stellarbooks/api/) | [Watch the two-minute demo](https://github.com/MoscowDev/stellarbooks/releases/download/v0.1.0-alpha.1/StellarBooks-demo.mp4)
 
+## Follow one exchange from Stellar to the books
+
+[Open the explorer](https://moscowdev.github.io/stellarbooks/) and expand the exchange in **Journal**.
+The captured testnet wallet spent **5 XLM**, received **3.5768014 USDC** and paid **100 stroops**.
+The transaction hash tells you which entries belong together. The conversion account lets you
+check that each asset balances independently, without treating XLM and USDC as interchangeable.
+
+| Movement      | Debit              | Credit            |         Amount |
+| ------------- | ------------------ | ----------------- | -------------: |
+| Network fee   | Fee expense (6900) | Wallet (1100)     |  0.0000100 XLM |
+| XLM sent      | Conversion (3900)  | Wallet (1100)     |          5 XLM |
+| USDC received | Wallet (1100)      | Conversion (3900) | 3.5768014 USDC |
+
+![Exchange journal showing the fee and both asset movements in minor units, linked to the same testnet hash](docs/exchange.png)
+
+**Try a two-minute review.** Switch to **Review**, select the exception hash and find the
+offsetting suspense line. Can you tell why a balanced transaction still needs review?
+[Share what you found](https://github.com/MoscowDev/stellarbooks/issues/new?template=sdk-feedback.md)
+including where you got stuck or what you would need for your integration. Use public examples only.
+
+**Contribute** by picking a [first issue](https://github.com/MoscowDev/stellarbooks/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)
+or browsing [all open tasks](https://github.com/MoscowDev/stellarbooks/issues). See the [contributor guide](CONTRIBUTING.md) for setup and checks.
+
 ## Read one public mainnet ledger
 
 After building, run `node examples/mainnet.mjs` to inspect the first fee payer two ledgers behind the RPC tip. Supply `node examples/mainnet.mjs PUBLIC_G_ADDRESS LEDGER_NUMBER` to select a wallet and height within the provider's retention window. The example requests a whole ledger and filters locally. It checks the network passphrase before decoding and prints a journal, trial balance and suspense count. It cannot sign or submit transactions.
@@ -47,13 +70,13 @@ or business classification accuracy. See the [SDK guide](packages/sdk/README.md)
 
 ## How it works
 
-```text
-Stellar RPC ──► stellar-ingest ──► economic events ──► core rules ──► journal entries ──► reports
-getLedgers      decode every        fee, transfer,     chart-of-       balanced per        ledger, trial
-                transaction,        exchange, escrow,  accounts        asset, with         balance,
-                balance changes     suspense           templates       idempotent keys     CSV/JSON
-                                                                             │
-                                                         storage-postgres ◄──┘ append-only journal
+```mermaid
+flowchart LR
+  A[Stellar RPC or captured ledger] --> B[Decode transactions and balance changes]
+  B --> C[Classify economic events]
+  C --> D[Balance journal entries per asset]
+  D --> E[Reports and exports]
+  D --> F[Append-only PostgreSQL journal]
 ```
 
 - **Exact money.** Amounts are `bigint` minor units (stroops for XLM), never floating point.
@@ -63,6 +86,21 @@ getLedgers      decode every        fee, transfer,     chart-of-       balanced 
 - **Visible exceptions.** Unexplained account and trustline deltas go to suspense for review.
 
 ## Quick start
+
+### Install the alpha in an existing Node.js ESM project
+
+Download the four `.tgz` files and `SHA256SUMS` from the
+[GitHub release](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.1).
+Verify the checksums and run this in the directory containing the archives.
+
+```sh
+npm install ./stellarbooks-core-0.1.0-alpha.1.tgz ./stellarbooks-reports-0.1.0-alpha.1.tgz ./stellarbooks-stellar-ingest-0.1.0-alpha.1.tgz ./stellarbooks-sdk-0.1.0-alpha.1.tgz
+node --input-type=module -e "import { inspect } from '@stellarbooks/sdk'; console.log(typeof inspect)"
+```
+
+Expect `function`. Follow the [SDK example](packages/sdk/README.md) to read a public testnet account.
+
+### Build from source
 
 Requires Node.js 22.13 or later and pnpm 11 to develop (the packages themselves declare Node.js
 22.12 or later). The packages are not published to npm yet, so use
