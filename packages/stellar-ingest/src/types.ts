@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { AssetId, Memo } from '@stellarbooks/core';
+import type { AssetId, Memo } from '@stellarbooks-dev/core';
 
 /**
  * Normalized operation detail within a transaction.

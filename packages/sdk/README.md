@@ -1,11 +1,10 @@
 # StellarBooks SDK · alpha
 
 Read a public **testnet** G account from a Node ESM application. No signing keys or database required.
-The SDK is a workspace package. Run `pnpm install --frozen-lockfile` and `pnpm run build` from the repository root.
-From a workspace depending on `@stellarbooks/sdk`, use the following pattern.
+Install with `npm install @stellarbooks-dev/sdk@alpha` in a Node.js ESM project. Set `PUBLIC_ACCOUNT` to a public testnet address.
 
 ```js
-import { nativeSnapshot, recent, toJson } from '@stellarbooks/sdk';
+import { nativeSnapshot, recent, toJson } from '@stellarbooks-dev/sdk';
 
 const wallet = process.env.PUBLIC_ACCOUNT;
 const tip = await nativeSnapshot(wallet);
@@ -24,7 +23,7 @@ Run `node examples/evidence.mjs` from the repository root to exercise all captur
 - The default freelancer template is illustrative. Review business classifications and suspense before relying on a report.
 - JSON quantities are decimal strings. CSV uses the reports package's spreadsheet escaping by default.
 
-To prepare offline distribution, run `pnpm --filter @stellarbooks/core --filter @stellarbooks/reports --filter @stellarbooks/stellar-ingest --filter @stellarbooks/sdk pack --pack-destination <absolute-directory>` after building. Install all four tarballs together in a clean ESM project with access to the Stellar SDK dependency. No registry publication is implied.
+To prepare offline distribution, run `pnpm --filter @stellarbooks-dev/core --filter @stellarbooks-dev/reports --filter @stellarbooks-dev/stellar-ingest --filter @stellarbooks-dev/sdk pack --pack-destination <absolute-directory>` after building. Install all four tarballs together in a clean ESM project with access to the Stellar SDK dependency. No registry publication is implied.
 
 ## Live issued balances
 

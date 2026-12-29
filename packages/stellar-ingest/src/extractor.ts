@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { EconomicEvent } from '@stellarbooks/core';
+import type { EconomicEvent } from '@stellarbooks-dev/core';
 import { classifyTransaction } from './classifiers/classifier.js';
 import type { LedgerCloseMetaRecord, TrackedSet } from './types.js';
 

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { Networks, xdr } from '@stellar/stellar-sdk';
 import { describe, expect, it } from 'vitest';
-import { freelancerTemplate, mapEvents, NATIVE_ASSET } from '@stellarbooks/core';
+import { freelancerTemplate, mapEvents, NATIVE_ASSET } from '@stellarbooks-dev/core';
 import { SYNTHETIC_CASES } from '../../../fixtures/data/synthetic-cases.js';
 import {
   decodeNativePayment,

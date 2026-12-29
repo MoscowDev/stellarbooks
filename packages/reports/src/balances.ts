@@ -3,7 +3,7 @@ import {
   type BalanceOptions,
   type BalanceRow,
   type JournalEntry,
-} from '@stellarbooks/core';
+} from '@stellarbooks-dev/core';
 
 /** Closing debit or credit balance of an account in one asset and optional wallet. */
 export interface TrialBalanceRow extends Omit<BalanceRow, 'units'> {

@@ -1,4 +1,4 @@
-# @stellarbooks/core
+# @stellarbooks-dev/core
 
 Pure domain logic for StellarBooks, with no I/O and no runtime dependencies:
 
@@ -14,7 +14,7 @@ Pure domain logic for StellarBooks, with no I/O and no runtime dependencies:
 **Status:** implemented and tested; not yet published to npm.
 
 ```ts
-import { freelancerTemplate, mapEvents, computeBalances } from '@stellarbooks/core';
+import { freelancerTemplate, mapEvents, computeBalances } from '@stellarbooks-dev/core';
 
 const { chart, ruleSet } = freelancerTemplate();
 const { entries, unmatched, failures } = mapEvents(events, ruleSet, {
@@ -24,7 +24,7 @@ const { entries, unmatched, failures } = mapEvents(events, ruleSet, {
 const balances = computeBalances(entries, { byWallet: true });
 ```
 
-`events` normally come from `@stellarbooks/stellar-ingest` (`extractEvents`). See the
+`events` normally come from `@stellarbooks-dev/stellar-ingest` (`extractEvents`). See the
 [whole-ledger example](../../examples/whole-ledger.mjs) for the full pipeline.
 
 See [docs/DOMAIN-MODEL.md](../../docs/DOMAIN-MODEL.md) and

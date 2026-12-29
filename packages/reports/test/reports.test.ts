@@ -1,4 +1,4 @@
-import { amount, NATIVE_ASSET, type JournalEntry } from '@stellarbooks/core';
+import { amount, NATIVE_ASSET, type JournalEntry } from '@stellarbooks-dev/core';
 import { describe, expect, it } from 'vitest';
 import {
   accountStatement,

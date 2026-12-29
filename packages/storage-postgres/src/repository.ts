@@ -14,7 +14,7 @@ import {
   type JournalEntry,
   type JournalLine,
   type SourcePosition,
-} from '@stellarbooks/core';
+} from '@stellarbooks-dev/core';
 import type { Pool, PoolClient } from 'pg';
 
 async function advanceCheckpoint(

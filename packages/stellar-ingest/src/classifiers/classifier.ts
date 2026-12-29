@@ -13,7 +13,7 @@ import {
   type AssetId,
   type EconomicEvent,
   type SourcePosition,
-} from '@stellarbooks/core';
+} from '@stellarbooks-dev/core';
 import { normalizeAsset } from '../deltas/meta-deltas.js';
 import { isTracked, type TrackedSet, type TransactionRecord } from '../types.js';
 

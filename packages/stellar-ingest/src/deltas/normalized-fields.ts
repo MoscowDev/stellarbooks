@@ -1,4 +1,4 @@
-import type { Memo } from '@stellarbooks/core';
+import type { Memo } from '@stellarbooks-dev/core';
 import type { ContractEventRecord } from '../types.js';
 
 export function readText(value: unknown): string {

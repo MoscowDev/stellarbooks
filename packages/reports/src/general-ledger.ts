@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { AssetId, JournalEntry } from '@stellarbooks/core';
+import type { AssetId, JournalEntry } from '@stellarbooks-dev/core';
 
 /** One journal line and its running balance in the reporting account. */
 export interface GeneralLedgerRow {

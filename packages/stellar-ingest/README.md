@@ -1,4 +1,4 @@
-# @stellarbooks/stellar-ingest
+# @stellarbooks-dev/stellar-ingest
 
 Decodes Stellar ledger close metadata and classifies it into economic events for StellarBooks.
 
@@ -6,7 +6,7 @@ Decodes Stellar ledger close metadata and classifies it into economic events for
 
 ```ts
 import { Networks } from '@stellar/stellar-sdk';
-import { RpcLedgerSource, extractEvents } from '@stellarbooks/stellar-ingest';
+import { RpcLedgerSource, extractEvents } from '@stellarbooks-dev/stellar-ingest';
 
 const source = new RpcLedgerSource({
   rpcUrl: 'https://soroban-testnet.stellar.org',

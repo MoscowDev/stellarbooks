@@ -4,7 +4,7 @@
  * @module
  */
 import { readMemo, readText, readUnits } from './normalized-fields.js';
-import { assetId, NATIVE_ASSET, parseAssetId, type AssetId } from '@stellarbooks/core';
+import { assetId, NATIVE_ASSET, parseAssetId, type AssetId } from '@stellarbooks-dev/core';
 import type {
   BalanceDeltaRecord,
   LedgerCloseMetaRecord,

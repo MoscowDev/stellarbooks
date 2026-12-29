@@ -29,7 +29,7 @@
     "node": ">=22.12.0"
   },
   "dependencies": {
-    "@stellarbooks/core": "workspace:*",
+    "@stellarbooks-dev/core": "workspace:*",
     "pg": "8.23.1"
   },
   "devDependencies": {

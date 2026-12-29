@@ -1,6 +1,6 @@
 import { Networks, rpc } from '@stellar/stellar-sdk';
 import { expect, it } from 'vitest';
-import { freelancerTemplate, mapEvents } from '@stellarbooks/core';
+import { freelancerTemplate, mapEvents } from '@stellarbooks-dev/core';
 import { extractEvents, RpcLedgerSource } from '../src/index.js';
 
 // Opt-in: set STELLARBOOKS_TESTNET_RPC_URL (for example https://soroban-testnet.stellar.org).

@@ -12,7 +12,7 @@ const CORE_FORBIDDEN_IMPORTS = [
     message: 'packages/core must not perform I/O or depend on Node built-ins (ADR-0002).',
   },
   {
-    group: ['pg', 'pg-*', '@stellar/*', '@stellarbooks/*'],
+    group: ['pg', 'pg-*', '@stellar/*', '@stellarbooks/*', '@stellarbooks-dev/*'],
     message: 'packages/core must not depend on storage, network or other workspace packages.',
   },
 ];

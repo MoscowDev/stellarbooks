@@ -1,4 +1,4 @@
-# @stellarbooks/reports
+# @stellarbooks-dev/reports
 
 Reports and exports over StellarBooks journal entries: general ledger, trial balance, account
 statements, balance snapshots, CSV and JSON export, and exact valuation with recorded rate

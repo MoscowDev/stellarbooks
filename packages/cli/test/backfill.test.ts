@@ -1,4 +1,4 @@
-import { freelancerTemplate } from '@stellarbooks/core';
+import { freelancerTemplate } from '@stellarbooks-dev/core';
 import { createInMemoryRepository } from '@stellarbooks/storage-postgres';
 import { expect, it, vi } from 'vitest';
 import { backfill, type BackfillOptions } from '../src/index.js';

@@ -1,6 +1,6 @@
 /**
  * Normalized economic events: what happened to a tracked wallet, independent of how Stellar
- * encoded it. `@stellarbooks/stellar-ingest` produces them from ledger data (ADR-0008), and
+ * encoded it. `@stellarbooks-dev/stellar-ingest` produces them from ledger data (ADR-0008), and
  * mapping rules turn them into journal entries.
  *
  * Every event concerns exactly one tracked wallet (`wallet`). A payment between two tracked

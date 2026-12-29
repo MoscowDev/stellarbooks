@@ -14,7 +14,7 @@ import {
   StrKey,
   xdr,
 } from '@stellar/stellar-sdk';
-import { assetId, NATIVE_ASSET, type AssetId, type Memo } from '@stellarbooks/core';
+import { assetId, NATIVE_ASSET, type AssetId, type Memo } from '@stellarbooks-dev/core';
 import type {
   BalanceDeltaRecord,
   LedgerCloseMetaRecord,

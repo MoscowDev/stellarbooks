@@ -1,5 +1,5 @@
 import { StrKey, type xdr } from '@stellar/stellar-sdk';
-import { NATIVE_ASSET } from '@stellarbooks/core';
+import { NATIVE_ASSET } from '@stellarbooks-dev/core';
 import type { LedgerCloseMetaRecord } from '../types.js';
 import { inspectLedgerHeader } from './ledger-header.js';
 import { matchLedgerTransactions } from './ledger-transactions.js';

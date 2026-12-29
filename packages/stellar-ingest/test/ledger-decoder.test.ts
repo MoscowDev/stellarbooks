@@ -14,7 +14,7 @@ import {
   mapEvents,
   NATIVE_ASSET,
   type EconomicEvent,
-} from '@stellarbooks/core';
+} from '@stellarbooks-dev/core';
 import {
   classifyTransaction,
   decodeLedger,

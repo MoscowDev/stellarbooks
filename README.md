@@ -89,13 +89,11 @@ flowchart LR
 
 ### Install the alpha in an existing Node.js ESM project
 
-Download the four `.tgz` files and `SHA256SUMS` from the
-[GitHub release](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.1).
-Verify the checksums and run this in the directory containing the archives.
+Install the prerelease from the new npm scope. For the original `@stellarbooks` GitHub archives, follow the [archive installation instructions](docs/RELEASE-alpha.md#install-from-github).
 
 ```sh
-npm install ./stellarbooks-core-0.1.0-alpha.1.tgz ./stellarbooks-reports-0.1.0-alpha.1.tgz ./stellarbooks-stellar-ingest-0.1.0-alpha.1.tgz ./stellarbooks-sdk-0.1.0-alpha.1.tgz
-node --input-type=module -e "import { inspect } from '@stellarbooks/sdk'; console.log(typeof inspect)"
+npm install @stellarbooks-dev/sdk@alpha
+node --input-type=module -e "import { inspect } from '@stellarbooks-dev/sdk'; console.log(typeof inspect)"
 ```
 
 Expect `function`. Follow the [SDK example](packages/sdk/README.md) to read a public testnet account.
@@ -103,8 +101,7 @@ Expect `function`. Follow the [SDK example](packages/sdk/README.md) to read a pu
 ### Build from source
 
 Requires Node.js 22.13 or later and pnpm 11 to develop (the packages themselves declare Node.js
-22.12 or later). The packages are not published to npm yet, so use
-them from this repository:
+22.12 or later). Run these commands from the repository root to build all packages.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -135,9 +132,9 @@ your application.
 
 ```ts
 import { Networks } from '@stellar/stellar-sdk';
-import { freelancerTemplate, mapEvents } from '@stellarbooks/core';
-import { trialBalance } from '@stellarbooks/reports';
-import { RpcLedgerSource, extractEvents } from '@stellarbooks/stellar-ingest';
+import { freelancerTemplate, mapEvents } from '@stellarbooks-dev/core';
+import { trialBalance } from '@stellarbooks-dev/reports';
+import { RpcLedgerSource, extractEvents } from '@stellarbooks-dev/stellar-ingest';
 
 const tracked = new Set(['G...']); // the wallets you keep books for
 const { chart, ruleSet } = freelancerTemplate();

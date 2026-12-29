@@ -1,5 +1,5 @@
 {
-  "name": "@stellarbooks/reports",
+  "name": "@stellarbooks-dev/reports",
   "version": "0.1.0-alpha.1",
   "description": "StellarBooks reports: general ledger, trial balance, account statement, balance snapshot, period close, CSV and JSON export.",
   "license": "MIT",
@@ -28,7 +28,7 @@
     "node": ">=22.12.0"
   },
   "dependencies": {
-    "@stellarbooks/core": "workspace:*"
+    "@stellarbooks-dev/core": "workspace:*"
   },
   "publishConfig": {
     "access": "public",

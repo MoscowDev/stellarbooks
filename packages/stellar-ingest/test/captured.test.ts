@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { Networks } from '@stellar/stellar-sdk';
 import { describe, expect, it } from 'vitest';
-import { amount, assetId, freelancerTemplate, mapEvents, NATIVE_ASSET } from '@stellarbooks/core';
+import {
+  amount,
+  assetId,
+  freelancerTemplate,
+  mapEvents,
+  NATIVE_ASSET,
+} from '@stellarbooks-dev/core';
 import {
   classifyTransaction,
   decodeLedger,

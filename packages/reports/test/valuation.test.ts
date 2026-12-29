@@ -1,4 +1,4 @@
-import { amount, assetId, NATIVE_ASSET } from '@stellarbooks/core';
+import { amount, assetId, NATIVE_ASSET } from '@stellarbooks-dev/core';
 import { describe, expect, it, vi } from 'vitest';
 import { manualPriceSource, valueAmount, type PriceQuote } from '../src/index.js';
 

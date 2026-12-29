@@ -1,5 +1,5 @@
 import { StrKey } from '@stellar/stellar-sdk';
-import type { AssetId } from '@stellarbooks/core';
+import type { AssetId } from '@stellarbooks-dev/core';
 import type { inspect } from './index.js';
 
 /** Merchant-side event returned by the LiquiVault SDK's decodeLiquiVaultEvent. */

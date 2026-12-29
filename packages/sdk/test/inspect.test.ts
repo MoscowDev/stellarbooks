@@ -9,7 +9,7 @@ import {
   verifyNative,
   recent,
 } from '../src/index.js';
-import { decodeLedger } from '@stellarbooks/stellar-ingest';
+import { decodeLedger } from '@stellarbooks-dev/stellar-ingest';
 import { rpc, xdr, Networks } from '@stellar/stellar-sdk';
 const fixture = JSON.parse(
   readFileSync(new URL('../../../fixtures/data/testnet-ledger.json', import.meta.url), 'utf8'),

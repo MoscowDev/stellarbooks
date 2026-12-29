@@ -1,5 +1,5 @@
 import { Asset, StrKey, scValToNative, type xdr } from '@stellar/stellar-sdk';
-import { assetId, NATIVE_ASSET } from '@stellarbooks/core';
+import { assetId, NATIVE_ASSET } from '@stellarbooks-dev/core';
 import type { ContractEventRecord } from '../types.js';
 
 function quantity(data: xdr.ScVal): bigint | undefined {

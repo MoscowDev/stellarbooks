@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import { createChart, type ChartOfAccounts } from '@stellarbooks/core';
+import { createChart, type ChartOfAccounts } from '@stellarbooks-dev/core';
 
 /** Register a named book and its complete chart atomically. Replays must agree. */
 export async function registerBook(

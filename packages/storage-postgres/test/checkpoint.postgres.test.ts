@@ -5,7 +5,7 @@ import {
   NATIVE_ASSET,
   reverseEntry,
   type JournalEntry,
-} from '@stellarbooks/core';
+} from '@stellarbooks-dev/core';
 import { Pool } from 'pg';
 import { describe, expect, it } from 'vitest';
 import {

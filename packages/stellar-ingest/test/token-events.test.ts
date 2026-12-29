@@ -2,7 +2,7 @@ import { Asset, Networks, xdr } from '@stellar/stellar-sdk';
 import { expect, it } from 'vitest';
 import { tokenEvent } from '../src/deltas/sac.js';
 import { extractEvents } from '../src/index.js';
-import { assetId, freelancerTemplate, mapEvents, computeBalances } from '@stellarbooks/core';
+import { assetId, freelancerTemplate, mapEvents, computeBalances } from '@stellarbooks-dev/core';
 
 const wallet = 'GAUAZT3ONH7S66SXB6HLFFV47RSK5SXYB5R3OTHQWR6RJNS4LC7VNTTH';
 const other = 'GDXLZDZE6MZ2VRUZALNXXDYVFOES7DUIOOVLGRYGXK7EVIBXTXRYRQFG';

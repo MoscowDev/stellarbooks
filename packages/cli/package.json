@@ -31,11 +31,11 @@
     "node": ">=22.12.0"
   },
   "dependencies": {
-    "@stellarbooks/sdk": "workspace:*",
+    "@stellarbooks-dev/sdk": "workspace:*",
     "pg": "8.23.1",
-    "@stellarbooks/core": "workspace:*",
-    "@stellarbooks/reports": "workspace:*",
-    "@stellarbooks/stellar-ingest": "workspace:*",
+    "@stellarbooks-dev/core": "workspace:*",
+    "@stellarbooks-dev/reports": "workspace:*",
+    "@stellarbooks-dev/stellar-ingest": "workspace:*",
     "@stellarbooks/storage-postgres": "workspace:*"
   },
   "devDependencies": {

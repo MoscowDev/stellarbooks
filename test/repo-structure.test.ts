@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PACKAGES = ['core', 'stellar-ingest', 'storage-postgres', 'reports', 'cli'] as const;
+const PACKAGES = ['core', 'stellar-ingest', 'storage-postgres', 'reports', 'cli', 'sdk'] as const;
 
 interface PackageJson {
   name?: string;
@@ -49,8 +49,10 @@ describe('workspace packages', () => {
       const pkgDir = join(repoRoot, 'packages', dir);
       const pkg = readJson(join(pkgDir, 'package.json')) as PackageJson;
 
-      it('is named under the @stellarbooks scope', () => {
-        expect(pkg.name).toBe(`@stellarbooks/${dir}`);
+      it('uses the expected package scope', () => {
+        const scope =
+          dir === 'cli' || dir === 'storage-postgres' ? '@stellarbooks' : '@stellarbooks-dev';
+        expect(pkg.name).toBe(`${scope}/${dir}`);
       });
 
       it('is MIT-licensed ESM with a Node engine floor that satisfies @stellar/stellar-sdk', () => {

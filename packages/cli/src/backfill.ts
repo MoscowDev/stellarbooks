@@ -1,5 +1,5 @@
-import { mapEvents, type MappingContext, type RuleSet } from '@stellarbooks/core';
-import { extractEvents, type LedgerSource } from '@stellarbooks/stellar-ingest';
+import { mapEvents, type MappingContext, type RuleSet } from '@stellarbooks-dev/core';
+import { extractEvents, type LedgerSource } from '@stellarbooks-dev/stellar-ingest';
 import type { JournalRepository } from '@stellarbooks/storage-postgres';
 
 /** Inputs for a bounded, resumable journal backfill. */

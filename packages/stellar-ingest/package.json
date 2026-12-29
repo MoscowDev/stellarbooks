@@ -1,5 +1,5 @@
 {
-  "name": "@stellarbooks/stellar-ingest",
+  "name": "@stellarbooks-dev/stellar-ingest",
   "version": "0.1.0-alpha.1",
   "description": "Reads Stellar ledger data (LedgerCloseMeta XDR) and normalizes it into economic events for StellarBooks.",
   "license": "MIT",
@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.4.0",
-    "@stellarbooks/core": "workspace:*"
+    "@stellarbooks-dev/core": "workspace:*"
   },
   "publishConfig": {
     "access": "public",

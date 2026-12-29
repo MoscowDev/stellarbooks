@@ -1,4 +1,4 @@
-import { isUtcTimestamp, type Amount, type AssetId } from '@stellarbooks/core';
+import { isUtcTimestamp, type Amount, type AssetId } from '@stellarbooks-dev/core';
 
 /** Exact rate with provenance. The ratio is quote minor units per base minor unit. */
 export interface PriceQuote {

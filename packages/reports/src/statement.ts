@@ -1,4 +1,4 @@
-import type { AssetId, JournalEntry } from '@stellarbooks/core';
+import type { AssetId, JournalEntry } from '@stellarbooks-dev/core';
 import { generalLedger, type GeneralLedgerReport } from './general-ledger.js';
 
 /** Opening and closing balances for one asset in an account statement. */

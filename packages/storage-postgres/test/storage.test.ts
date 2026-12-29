@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amount, NATIVE_ASSET, type JournalEntry } from '@stellarbooks/core';
+import { amount, NATIVE_ASSET, type JournalEntry } from '@stellarbooks-dev/core';
 import { createInMemoryRepository } from '../src/index.js';
 
 describe('storage-postgres in-memory repository', () => {

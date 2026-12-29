@@ -10,15 +10,15 @@ import {
   mapEvents,
   NATIVE_ASSET,
   type AssetId,
-} from '@stellarbooks/core';
+} from '@stellarbooks-dev/core';
 import {
   decodeLedger,
   extractEvents,
   RpcLedgerSource,
   type LedgerCloseMetaRecord,
-} from '@stellarbooks/stellar-ingest';
-import { trialBalance, generalLedger } from '@stellarbooks/reports';
-export { toCsv, toJson } from '@stellarbooks/reports';
+} from '@stellarbooks-dev/stellar-ingest';
+import { trialBalance, generalLedger } from '@stellarbooks-dev/reports';
+export { toCsv, toJson } from '@stellarbooks-dev/reports';
 
 function validate(wallet: string) {
   if (!StrKey.isValidEd25519PublicKey(wallet))

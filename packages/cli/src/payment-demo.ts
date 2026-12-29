@@ -6,9 +6,9 @@ import {
   NATIVE_ASSET,
   reconcileBalances,
   type JournalEntry,
-} from '@stellarbooks/core';
-import { toJson, trialBalance } from '@stellarbooks/reports';
-import { extractEvents, type LedgerCloseMetaRecord } from '@stellarbooks/stellar-ingest';
+} from '@stellarbooks-dev/core';
+import { toJson, trialBalance } from '@stellarbooks-dev/reports';
+import { extractEvents, type LedgerCloseMetaRecord } from '@stellarbooks-dev/stellar-ingest';
 
 export function runPaymentDemo(mismatch: boolean): { output: string; matched: boolean } {
   const wallet = 'GBZXN7PIRZGNMHGA7MUUUF4GWPY5AYPV6LY4UV2GL6VJGIQRXFDNMADI';

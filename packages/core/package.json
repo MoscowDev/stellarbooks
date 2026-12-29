@@ -1,5 +1,5 @@
 {
-  "name": "@stellarbooks/core",
+  "name": "@stellarbooks-dev/core",
   "version": "0.1.0-alpha.1",
   "description": "Pure domain logic for StellarBooks: amounts, chart of accounts, journal entries, mapping rules and report calculations. No I/O.",
   "license": "MIT",

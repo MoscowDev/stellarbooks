@@ -52,16 +52,16 @@ importers:
 
   packages/cli:
     dependencies:
-      '@stellarbooks/core':
+      '@stellarbooks-dev/core':
         specifier: workspace:*
         version: link:../core
-      '@stellarbooks/reports':
+      '@stellarbooks-dev/reports':
         specifier: workspace:*
         version: link:../reports
-      '@stellarbooks/sdk':
+      '@stellarbooks-dev/sdk':
         specifier: workspace:*
         version: link:../sdk
-      '@stellarbooks/stellar-ingest':
+      '@stellarbooks-dev/stellar-ingest':
         specifier: workspace:*
         version: link:../stellar-ingest
       '@stellarbooks/storage-postgres':
@@ -79,7 +79,7 @@ importers:
 
   packages/reports:
     dependencies:
-      '@stellarbooks/core':
+      '@stellarbooks-dev/core':
         specifier: workspace:*
         version: link:../core
 
@@ -88,13 +88,13 @@ importers:
       '@stellar/stellar-sdk':
         specifier: 17.4.0
         version: 17.4.0(debug@4.4.3)
-      '@stellarbooks/core':
+      '@stellarbooks-dev/core':
         specifier: workspace:*
         version: link:../core
-      '@stellarbooks/reports':
+      '@stellarbooks-dev/reports':
         specifier: workspace:*
         version: link:../reports
-      '@stellarbooks/stellar-ingest':
+      '@stellarbooks-dev/stellar-ingest':
         specifier: workspace:*
         version: link:../stellar-ingest
 
@@ -103,13 +103,13 @@ importers:
       '@stellar/stellar-sdk':
         specifier: 17.4.0
         version: 17.4.0(debug@4.4.3)
-      '@stellarbooks/core':
+      '@stellarbooks-dev/core':
         specifier: workspace:*
         version: link:../core
 
   packages/storage-postgres:
     dependencies:
-      '@stellarbooks/core':
+      '@stellarbooks-dev/core':
         specifier: workspace:*
         version: link:../core
       pg:

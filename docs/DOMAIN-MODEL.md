@@ -1,6 +1,6 @@
 # Domain Model
 
-This describes the concepts in `@stellarbooks/core`. The generated API reference (`pnpm run docs:api`,
+This describes the concepts in `@stellarbooks-dev/core`. The generated API reference (`pnpm run docs:api`,
 output in `docs/api/`) is authoritative for exact signatures. This document explains the concepts
 and invariants.
 

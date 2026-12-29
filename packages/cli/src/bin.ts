@@ -2,8 +2,8 @@
 import { runPaymentDemo } from './payment-demo.js';
 
 import { readFileSync } from 'node:fs';
-import type { IssuedSnapshot } from '@stellarbooks/sdk';
-import { trialBalance, toJson } from '@stellarbooks/reports';
+import type { IssuedSnapshot } from '@stellarbooks-dev/sdk';
+import { trialBalance, toJson } from '@stellarbooks-dev/reports';
 
 function json(path: string): unknown {
   return JSON.parse(readFileSync(path, 'utf8'));
@@ -40,7 +40,7 @@ if (args.length === 0 || (args.length === 1 && args[0] === '--help')) {
         const { Pool } = await import('pg');
         const { registerBook, runMigrations, createPostgresRepository } =
           await import('@stellarbooks/storage-postgres');
-        const { freelancerTemplate } = await import('@stellarbooks/core');
+        const { freelancerTemplate } = await import('@stellarbooks-dev/core');
         const connectionString = process.env['DATABASE_URL'];
         if (!connectionString) throw new Error('DATABASE_URL required');
         const pool = new Pool({ connectionString });
@@ -61,7 +61,7 @@ if (args.length === 0 || (args.length === 1 && args[0] === '--help')) {
       }
     } else {
       const { capture, inspect, verifyNative, verifyIssued, issuedSnapshot, nativeSnapshot } =
-        await import('@stellarbooks/sdk');
+        await import('@stellarbooks-dev/sdk');
       if (
         command === 'snapshot' &&
         arg &&

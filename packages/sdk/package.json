@@ -1,5 +1,5 @@
 {
-  "name": "@stellarbooks/sdk",
+  "name": "@stellarbooks-dev/sdk",
   "version": "0.1.0-alpha.1",
   "description": "Read-only Stellar ledger accounting and reconciliation",
   "license": "MIT",
@@ -29,9 +29,9 @@
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.4.0",
-    "@stellarbooks/core": "workspace:*",
-    "@stellarbooks/reports": "workspace:*",
-    "@stellarbooks/stellar-ingest": "workspace:*"
+    "@stellarbooks-dev/core": "workspace:*",
+    "@stellarbooks-dev/reports": "workspace:*",
+    "@stellarbooks-dev/stellar-ingest": "workspace:*"
   },
   "publishConfig": {
     "access": "public",
