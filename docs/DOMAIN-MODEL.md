@@ -93,7 +93,7 @@ suspense (issues 08 and 09).
   - `account` and a signed `amount`. **Positive is a debit, negative is a credit.**
   - optional: `wallet`, `counterparty` and `note`
 - `canonicalEntryJson(entry)` gives a byte-stable serialization. Keys are sorted, bigints become
-  strings and `undefined` is omitted. It is available for comparing entries; storage does not compare content on replay yet (issue 45).
+  strings and `undefined` is omitted. Within a book, replaying a posting key with identical content counts as a duplicate. Different content aborts the batch without advancing the checkpoint.
 
 ## Keys (ADR-0006, ADR-0010)
 

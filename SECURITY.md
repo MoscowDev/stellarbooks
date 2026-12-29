@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-StellarBooks is pre-alpha and has no released versions. Security fixes go to `main`.
+StellarBooks has an [alpha release](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.1). Security fixes go to `main`.
 
 ## Scope
 

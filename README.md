@@ -162,7 +162,7 @@ Built-in chart-of-accounts templates cover freelancer, merchant and payroll book
 
 | Package                                                   | Available                                                                                                                                                                                        |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`sdk`](packages/sdk/README.md)                           | Testnet wallet reports, bounded RPC reads and native snapshot checks                                                                                                                             |
+| [`sdk`](packages/sdk/README.md)                           | Testnet wallet reports, bounded RPC reads and XLM and issued-asset snapshot checks                                                                                                               |
 | [`core`](packages/core/README.md)                         | Exact amounts and asset IDs, chart-of-accounts templates, mapping rules, per-asset journal validation, deterministic keys, reversing entries, reconciliation against a balance snapshot          |
 | [`stellar-ingest`](packages/stellar-ingest/README.md)     | Whole-ledger decoding from RPC: fees (fee-bumps, failed transactions, Soroban refunds), memos, muxed IDs, and every account and trustline balance change. Classification of the operations below |
 | [`storage-postgres`](packages/storage-postgres/README.md) | Migrations, idempotent posting with atomic checkpoints, database-enforced balancing and immutability, and period cutoffs checked by the repository                                               |
@@ -171,7 +171,8 @@ Built-in chart-of-accounts templates cover freelancer, merchant and payroll book
 
 Classified today: payments (including muxed addresses), account creation and merge, path payments
 to self and verified transfers to other accounts, claimable-balance creation, clawbacks and liquidity-pool deposits. Fees are booked for
-every transaction, including failed ones.
+every transaction with a charged fee and a tracked fee payer, including failed transactions.
+The SDK also classifies [SAC and trusted SEP-41 events](docs/ACCOUNTING-RULES.md#soroban-token-events-m4).
 
 ## Current limits
 
@@ -182,7 +183,7 @@ every transaction, including failed ones.
   arbitrary historical balance proofs.
 - **History:** plain Stellar RPC keeps only recent ledgers. Full backfills need a provider with
   longer retention ([ADR-0003](docs/adr/0003-ingestion-source.md)).
-- StellarBooks is unaudited, pre-alpha software. It provides no tax, accounting or legal advice.
+- StellarBooks is unaudited alpha software. It provides no tax, accounting or legal advice.
 
 See the [roadmap](docs/ROADMAP.md) for what comes next.
 

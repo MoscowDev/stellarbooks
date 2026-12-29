@@ -32,7 +32,7 @@ exactly `-feeCharged`. See [STELLAR-MAPPING.md](../../docs/STELLAR-MAPPING.md).
 
 `classifyTransaction` and `extractEvents` turn records into events for tracked wallets. The
 [whole-ledger example](../../examples/whole-ledger.mjs) runs the full pipeline offline. Changes the
-classifier cannot explain, such as Soroban token movements and offer fills, become
+classifier cannot explain, such as unclassified offer fills, become
 `unclassified_change` events for the suspense account. They are never dropped.
 
 ## Lower-level helpers
@@ -46,8 +46,7 @@ classifier cannot explain, such as Soroban token movements and offer fills, beco
 
 ## Limits
 
-Unsupported contract events, offer fills and claimable-balance claims
-are not classified yet; their balance changes go to suspense. See
+Unexplained XLM and trustline changes from unsupported contract events, offer fills and claims go to suspense. Custom token balances in contract storage are outside this check. See
 [ACCOUNTING-RULES.md](../../docs/ACCOUNTING-RULES.md) and [Q-034](../../docs/OPEN-QUESTIONS.md).
 
 ## Testing against testnet

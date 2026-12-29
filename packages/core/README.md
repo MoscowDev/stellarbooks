@@ -11,7 +11,7 @@ Pure domain logic for StellarBooks, with no I/O and no runtime dependencies:
 - configurable mapping rules and built-in templates (freelancer, merchant, payroll)
 - balance aggregation
 
-**Status:** implemented and tested; not yet published to npm.
+Install the public alpha with `npm install @stellarbooks-dev/core@alpha`.
 
 ```ts
 import { freelancerTemplate, mapEvents, computeBalances } from '@stellarbooks-dev/core';

@@ -8,21 +8,29 @@ Requires PostgreSQL 15 or later; CI tests 15 and 18.
 
 ```ts
 import { Pool } from 'pg';
-import { createPostgresRepository, runMigrations } from '@stellarbooks/storage-postgres';
+import { freelancerTemplate } from '@stellarbooks-dev/core';
+import {
+  createPostgresRepository,
+  registerBook,
+  runMigrations,
+} from '@stellarbooks/storage-postgres';
 
 const pool = new Pool({ connectionString: process.env['DATABASE_URL'] });
-await runMigrations(pool);
-
-// There is no book-registration API yet (Q-036); create the book row directly.
-const book = await pool.query<{ id: number }>(
-  "INSERT INTO book (name, network) VALUES ('Acme payroll', 'testnet') RETURNING id",
-);
-const bookId = book.rows[0]!.id;
-
-const repo = createPostgresRepository(pool);
-const { posted, duplicates } = await repo.postEntries(bookId, entries, lastCompleteLedger);
-const journal = await repo.getEntries(bookId, { fromDate: '2026-11-01T00:00:00Z' });
+try {
+  await runMigrations(pool);
+  const bookId = await registerBook(pool, 'Acme', 'testnet', freelancerTemplate().chart);
+  const repo = createPostgresRepository(pool);
+  const journal = await repo.getEntries(bookId, { fromDate: '2026-11-01T00:00:00Z' });
+  console.log(journal.length);
+} finally {
+  await pool.end();
+}
 ```
+
+Run this in the built workspace. The storage package is local to the repository.
+`registerBook` creates the book and chart in one transaction. Repeating the same network,
+name and chart returns the existing ID. A conflicting chart fails. A new book has no entries
+until you post a batch or run [backfill](../cli/README.md).
 
 `createInMemoryRepository()` returns the same interface without a database. Both repositories
 support inclusive date and ledger ranges, account code, and wallet filters. Ledger ranges exclude

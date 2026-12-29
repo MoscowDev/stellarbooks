@@ -1,13 +1,20 @@
 # Changelog
 
 All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project will use
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html) once it publishes releases.
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.0-alpha.1](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.1) - 2026-12-27
+
+The GitHub archives use the original `@stellarbooks` scope. On 2026-12-29 the SDK, core,
+reports and stellar-ingest packages were published under `@stellarbooks-dev`.
+See [installation instructions](README.md#quick-start) for the npm release and archive options.
 
 ### Added
 
+- Testnet SDK and explorer with XLM and trustline checks, exception review and report exports.
+- SAC and trusted SEP-41 token events, including transfer, mint, burn and clawback.
+- Atomic book registration, checkpoint-based backfill and a read-only mainnet example.
 - **Whole-ledger ingestion:** `decodeLedger` decodes every transaction in a ledger: fee payer
   (outer source for fee-bumps), `feeCharged`, success, memo, operations, and account and trustline
   balance deltas with their operation index. It checks that fee changes net to exactly

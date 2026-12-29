@@ -4,12 +4,10 @@ How each Stellar operation and event becomes journal entries. This document is n
 mapping code and its fixtures must match it, and a change to either must update this file.
 
 `decodeLedger` decodes every transaction in a ledger, and `classifyTransaction` turns tracked
-wallets' activity into events. **Captured** means exact assertions on a committed testnet ledger: 5796891
-(`packages/stellar-ingest/test/ledger-decoder.test.ts`) or a ledger in `fixtures/data/captured/`
-(`packages/stellar-ingest/test/captured.test.ts`). **Live check** means the operation
+wallets' activity into events. **Captured** means assertions against committed testnet data in the [ingest tests](../packages/stellar-ingest/test/) or [SDK tests](../packages/sdk/test/inspect.test.ts). **Live check** means the operation
 appeared in the opt-in testnet run, which requires zero mapping failures and an exact match between
-journal wallet totals and on-chain changes, but makes no per-operation assertions. Anything the
-classifier cannot explain goes to `Suspense`, so "suspense" below is a documented gap, not a loss.
+journal wallet totals and changes decoded from the same metadata, but makes no per-operation assertions. Unexplained XLM and trustline changes go to suspense.
+Issue numbers in this document refer to [local roadmap tasks](../issues-backlog/).
 The balance-effect column summarises [Stellar operations research](research/stellar-operations.md).
 
 ## Conventions
@@ -20,8 +18,7 @@ The balance-effect column summarises [Stellar operations research](research/stel
 - **Fees** are charged to the fee-paying account (the outer account for fee-bump transactions), and
   are booked as network fees expense, which is the default policy (Q-015).
 - **Unexplained balance changes** on a tracked account go to `Suspense` (Q-016, ADR-0008).
-- **Reserves and sponsorship** move no value. They are reported as locked-balance information, never
-  as journal entries.
+- **Reserves and sponsorship** move no value. The journal excludes reserve requirements. It does not report available spending balances.
 
 ## Transaction-level
 
@@ -37,48 +34,55 @@ The decoder checks every transaction: the fee payer's XLM changes in fee process
 
 ## Operations
 
-| #   | Operation                          | Balance effect (research)                                   | Journal entries                                                                                     | Fixture                                                    |
-| --- | ---------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| 0   | `create_account`                   | XLM from source to new account                              | `transfer` (`create_account`) on each tracked side; none when the starting balance is 0 (sponsored) | Captured (tx 4); live check                                |
-| 1   | `payment`                          | Asset from source to destination                            | `transfer` (`payment`) on each tracked side                                                         | Captured (tx 6); live check                                |
-| 2   | `path_payment_strict_receive`      | Multi-asset; received = `last.amount`, sent derived (Q-021) | Payment to self: `exchange`. Other accounts: verified endpoint transfers                            | Captured, to self (5919962)                                |
-| 3   | `manage_sell_offer`                | Moves only if it crosses                                    | Crossing amounts to suspense (issue 15)                                                             | Captured, no cross (tx 0); live check                      |
-| 4   | `create_passive_sell_offer`        | Moves only if it crosses                                    | Crossing amounts to suspense (issue 15)                                                             | Not observed                                               |
-| 5   | `set_options`                      | None (reserve only)                                         | none (metadata)                                                                                     | Live check                                                 |
-| 6   | `change_trust`                     | None (reserve only)                                         | none (metadata)                                                                                     | Captured removal (5919140); live check                     |
-| 7   | `allow_trust` (deprecated)         | Indirect (offer removal, LP redemption)                     | Any balance change to suspense                                                                      | Not observed                                               |
-| 8   | `account_merge`                    | All XLM from source to destination                          | `transfer` (`account_merge`) for the amount the destination received; none when it is 0             | Captured (tx 5); live check                                |
-| 9   | `inflation` (retired)              | None (`opNOT_SUPPORTED`)                                    | none                                                                                                | n/a                                                        |
-| 10  | `manage_data`                      | None (reserve only)                                         | none (metadata)                                                                                     | Captured (failed tx 3); live check                         |
-| 11  | `bump_sequence`                    | None                                                        | none                                                                                                | Live check                                                 |
-| 12  | `manage_buy_offer`                 | Moves only if it crosses                                    | Crossing amounts to suspense (issue 15)                                                             | Live check                                                 |
-| 13  | `path_payment_strict_send`         | Multi-asset                                                 | Payment to self: `exchange`. Other accounts: verified endpoint transfers                            | Captured, to self (tx 2) and to another account (5919253)  |
-| 14  | `create_claimable_balance`         | Asset from source to escrow                                 | `escrow` `lock` for the creator; balance ID from the created entry                                  | Captured (5919620 tx 1)                                    |
-| 15  | `claim_claimable_balance`          | Escrow to claimant (amount from meta)                       | Claimant's change to suspense; the creator side needs a balance-ID lookup (Q-042, issue 12)         | Captured (5919620 tx 7)                                    |
-| 16  | `begin_sponsoring_future_reserves` | None                                                        | none (metadata)                                                                                     | Live check                                                 |
-| 17  | `end_sponsoring_future_reserves`   | None                                                        | none (metadata)                                                                                     | Live check                                                 |
-| 18  | `revoke_sponsorship`               | None (reserve shifts)                                       | none (metadata)                                                                                     | Not observed                                               |
-| 19  | `clawback`                         | Holder's asset destroyed                                    | `transfer` (`clawback`) out of the holder, booked as a write-off                                    | Captured (5918543)                                         |
-| 20  | `clawback_claimable_balance`       | Escrowed asset destroyed                                    | Not classified; no wallet balance changes                                                           | Captured (5918066)                                         |
-| 21  | `set_trust_line_flags`             | Indirect (offer removal, LP redemption)                     | Any balance change to suspense                                                                      | Live check                                                 |
-| 22  | `liquidity_pool_deposit`           | Two assets to pool, shares minted (meta only)               | `exchange` from the source's own deltas                                                             | Captured (5918402)                                         |
-| 23  | `liquidity_pool_withdraw`          | Shares burned, two assets returned (meta only)              | `exchange` from the source's own deltas                                                             | Not observed                                               |
-| 24  | `invoke_host_function`             | Contract-dependent (meta plus SAC/SEP-41 events)            | Contract events are not decoded yet; balance changes to suspense (issues 18, 19)                    | Captured (18 txs, exact values for one wallet); live check |
-| 25  | `extend_footprint_ttl`             | Fee only                                                    | none                                                                                                | Live check                                                 |
-| 26  | `restore_footprint`                | Fee only                                                    | none                                                                                                | Live check                                                 |
+| #   | Operation                          | Balance effect (research)                                   | Journal entries                                                                                         | Fixture                                                    |
+| --- | ---------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| 0   | `create_account`                   | XLM from source to new account                              | `transfer` (`create_account`) on each tracked side; none when the starting balance is 0 (sponsored)     | Captured (tx 4); live check                                |
+| 1   | `payment`                          | Asset from source to destination                            | `transfer` (`payment`) on each tracked side                                                             | Captured (tx 6); live check                                |
+| 2   | `path_payment_strict_receive`      | Multi-asset; received = `last.amount`, sent derived (Q-021) | Payment to self: `exchange`. Other accounts: verified endpoint transfers                                | Captured, to self (5919962)                                |
+| 3   | `manage_sell_offer`                | Moves only if it crosses                                    | Crossing amounts to suspense (issue 15)                                                                 | Captured, no cross (tx 0); live check                      |
+| 4   | `create_passive_sell_offer`        | Moves only if it crosses                                    | Crossing amounts to suspense (issue 15)                                                                 | Not observed                                               |
+| 5   | `set_options`                      | None (reserve only)                                         | none (metadata)                                                                                         | Live check                                                 |
+| 6   | `change_trust`                     | None (reserve only)                                         | none (metadata)                                                                                         | Captured removal (5919140); live check                     |
+| 7   | `allow_trust` (deprecated)         | Indirect (offer removal, LP redemption)                     | Any balance change to suspense                                                                          | Not observed                                               |
+| 8   | `account_merge`                    | All XLM from source to destination                          | `transfer` (`account_merge`) for the amount the destination received; none when it is 0                 | Captured (tx 5); live check                                |
+| 9   | `inflation` (retired)              | None (`opNOT_SUPPORTED`)                                    | none                                                                                                    | n/a                                                        |
+| 10  | `manage_data`                      | None (reserve only)                                         | none (metadata)                                                                                         | Captured (failed tx 3); live check                         |
+| 11  | `bump_sequence`                    | None                                                        | none                                                                                                    | Live check                                                 |
+| 12  | `manage_buy_offer`                 | Moves only if it crosses                                    | Crossing amounts to suspense (issue 15)                                                                 | Live check                                                 |
+| 13  | `path_payment_strict_send`         | Multi-asset                                                 | Payment to self: `exchange`. Other accounts: verified endpoint transfers                                | Captured, to self (tx 2) and to another account (5919253)  |
+| 14  | `create_claimable_balance`         | Asset from source to escrow                                 | `escrow` `lock` for the creator; balance ID from the created entry                                      | Captured (5919620 tx 1)                                    |
+| 15  | `claim_claimable_balance`          | Escrow to claimant (amount from meta)                       | Claimant's change to suspense; the creator side needs a balance-ID lookup (Q-042, issue 12)             | Captured (5919620 tx 7)                                    |
+| 16  | `begin_sponsoring_future_reserves` | None                                                        | none (metadata)                                                                                         | Live check                                                 |
+| 17  | `end_sponsoring_future_reserves`   | None                                                        | none (metadata)                                                                                         | Live check                                                 |
+| 18  | `revoke_sponsorship`               | None (reserve shifts)                                       | none (metadata)                                                                                         | Not observed                                               |
+| 19  | `clawback`                         | Holder's asset destroyed                                    | `transfer` (`clawback`) out of the holder, booked as a write-off                                        | Captured (5918543)                                         |
+| 20  | `clawback_claimable_balance`       | Escrowed asset destroyed                                    | Not classified; no wallet balance changes                                                               | Captured (5918066)                                         |
+| 21  | `set_trust_line_flags`             | Indirect (offer removal, LP redemption)                     | Any balance change to suspense                                                                          | Live check                                                 |
+| 22  | `liquidity_pool_deposit`           | Two assets to pool, shares minted (meta only)               | `exchange` from the source's own deltas                                                                 | Captured (5918402)                                         |
+| 23  | `liquidity_pool_withdraw`          | Shares burned, two assets returned (meta only)              | `exchange` from the source's own deltas                                                                 | Not observed                                               |
+| 24  | `invoke_host_function`             | Contract-dependent (meta plus SAC/SEP-41 events)            | See [token events](#soroban-token-events-m4). Unexplained account and trustline changes go to suspense. | Captured (18 txs, exact values for one wallet); live check |
+| 25  | `extend_footprint_ttl`             | Fee only                                                    | none                                                                                                    | Live check                                                 |
+| 26  | `restore_footprint`                | Fee only                                                    | none                                                                                                    | Live check                                                 |
 
 ## Soroban token events (M4)
 
-`decodeLedger` does not decode contract events yet. A token movement that changes a tracked
-account's XLM or trustline balance still reaches the journal through suspense. Balances held by
-contract (`C`) addresses are not read (Q-025).
+The SDK enables Stellar Asset Contract (SAC) events in `capture` and `recent`. With the lower-level
+[decoder](../packages/stellar-ingest/README.md#opt-in-soroban-token-events), set `sacTransfers: true`.
+Both interfaces require an explicit list of trusted contract IDs for custom SEP-41 tokens.
 
-| Event                   | Journal entries                                                  | Fixture        |
-| ----------------------- | ---------------------------------------------------------------- | -------------- |
-| SEP-41 / SAC `transfer` | Classifier ready for decoded events; decoding pending (issue 18) | Synthetic only |
-| `mint`                  | Classifier ready for decoded events; decoding pending (issue 18) | Synthetic only |
-| `burn`                  | Classifier ready for decoded events; decoding pending (issue 18) | Synthetic only |
-| `clawback`              | Classifier ready for decoded events; decoding pending (issue 18) | Synthetic only |
+For successful single host invocations with v3 or v4 metadata, the classifier records the
+following movements for tracked G accounts. It skips token self-transfers and excludes the classic asset issuer from holder accounting. The entries use the template rules below.
+
+| Event      | Treatment                                                                                | Evidence                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `transfer` | Outgoing for the sender, incoming for the recipient. Use clearing when both are tracked. | Captured SAC transfers in the [SDK tests](../packages/sdk/test/inspect.test.ts) |
+| `mint`     | Debit the recipient wallet and credit the template inflow account.                       | [TESTUSD](../fixtures/data/sac-6467177.json), ledger 6467177, transaction 27    |
+| `burn`     | Debit write-off and credit the holder wallet.                                            | [RAIL](../fixtures/data/sac-6453293.json), ledger 6453293, transaction 19       |
+| `clawback` | Debit write-off and credit the holder wallet.                                            | [Synthetic decoder tests](../packages/stellar-ingest/test/token-events.test.ts) |
+
+SAC events explain XLM or trustline movements. Only the unexplained difference goes to suspense.
+The SDK reports custom tokens in `eventOnly` and excludes them from `matched`. It does not verify
+contract storage or read balances held by C addresses. See the [verification guide](VERIFICATION.md).
 
 ## Template mapping (M1)
 

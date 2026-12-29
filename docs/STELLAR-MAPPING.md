@@ -13,7 +13,7 @@ operation becomes and how it was verified.
 1. **Balance deltas:** ledger-entry changes in `TransactionMeta`.
 2. **Classification:** operation type and result.
 3. **Fees:** `feeCharged` and the fee-processing changes.
-4. **Cross-check:** CAP-67 / SAC events, when present (not decoded yet).
+4. **SAC events:** when enabled, verify the emitter against the network-derived asset contract ID. Compare classified amounts with decoded balance changes and send any residual to suspense. See [token event rules](ACCOUNTING-RULES.md#soroban-token-events-m4).
 5. **Non-SAC SEP-41 tokens:** opt-in contract events from an explicit allowlist.
 
 ## Transactions

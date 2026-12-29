@@ -22,7 +22,7 @@ pieces.
 
 ## Next priorities
 
-1. **Stellar Wave:** apply the reviewed issue scopes after merge. See the [submission notes](WAVE-SUBMISSION.md) for proposed work.
-2. **Fewer suspense entries:** Soroban token events (18, 19), offer fills (15) and claimable-balance claims (12).
+1. **Contributors:** see [open GitHub issues](https://github.com/MoscowDev/stellarbooks/issues) for current tasks. Numbers in this roadmap refer to local [issue drafts](../issues-backlog/).
+2. **Fewer suspense entries:** classify offer fills (15) and claimable-balance claims (12).
 3. **Operations:** persist reconciliation runs and add historical observations.
 4. **Proof:** capture a pool withdrawal for independent review.
