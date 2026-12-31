@@ -19,7 +19,14 @@ const CORE_FORBIDDEN_IMPORTS = [
 
 export default defineConfig(
   {
-    ignores: ['**/dist/**', '**/coverage/**', 'docs/api/**', 'fixtures/**', '**/*.tsbuildinfo'],
+    ignores: [
+      'contracts/attestation/target/**',
+      '**/dist/**',
+      '**/coverage/**',
+      'docs/api/**',
+      'fixtures/**',
+      '**/*.tsbuildinfo',
+    ],
   },
   {
     files: ['**/*.{js,ts}'],

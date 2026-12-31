@@ -11,7 +11,7 @@ strictPeerDependencies: true
 overrides:
   'axios@>=1.0.0 <1.22.0': 1.23.0
   'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
-  'minimatch@>=7.4.0 <11.0.10': 11.0.10
+  'minimatch@>=7.4.0 <11.0.25': 11.0.25
 
 # TypeDoc 0.28.20 uses a matcher method removed in minimatch 11.
 patchedDependencies:
