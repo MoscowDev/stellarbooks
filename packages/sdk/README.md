@@ -32,3 +32,9 @@ Call `issuedSnapshot(wallet, code, issuer)` twice across a ledger close. For a g
 A missing trustline returns null units and produces a null difference and a failed match. Zero is a measured balance. Difference equals opening plus journal movement minus closing in exact minor units. The offline test replays account and USDC trustline XDR recorded at testnet ledger 6439107.
 
 The returned `nativeUnits` field holds the XLM balance read at that same height. For exception review, `inspect` exposes `exceptions` with the posting key, transaction hash, asset, signed suspense units and reason. Join by posting key because one transaction can have multiple entries.
+
+## Optional Testnet attestations in alpha.2
+
+Call accountingStatement(report) on an inspect result, then await accountingCommitment(statement). Keep the statement private. Use a location with contract, publisher, start and end. getCheckpoint(location) returns the digest and publication ledger or null. verifyCheckpoint(location, statement) compares locally. Read failures throw.
+
+After CLI registration, prepareCheckpoint(location, statement) returns an unsigned Testnet transaction. publishCheckpoint(location, statement, sign) passes unsigned XDR and the Testnet passphrase to your signer. Review the contract, method, arguments and fees before signing. Return signed XDR. Check the returned hash with RPC getTransaction until final success before relying on the checkpoint. See [the protocol and demo](https://github.com/MoscowDev/stellarbooks/blob/main/docs/ATTESTATION.md).

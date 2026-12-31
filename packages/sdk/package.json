@@ -1,7 +1,7 @@
 {
   "name": "@stellarbooks-dev/sdk",
-  "version": "0.1.0-alpha.1",
-  "description": "Read-only Stellar ledger accounting and reconciliation",
+  "version": "0.1.0-alpha.2",
+  "description": "Stellar ledger accounting, reconciliation and optional Soroban Testnet attestations",
   "license": "MIT",
   "homepage": "https://github.com/MoscowDev/stellarbooks/tree/main/packages/sdk#readme",
   "repository": {
