@@ -2,7 +2,7 @@
 
 StellarBooks turns Stellar payments, swaps, fees and supported SEP-41 and Stellar Asset Contract transfers into balanced journal entries. Wallet builders, merchants and finance teams can trace each posting to ledger metadata, reconcile movements by asset and export exact minor units.
 
-[Explorer](https://moscowdev.github.io/stellarbooks/) ? [SDK](https://www.npmjs.com/package/@stellarbooks-dev/sdk) ? [API](https://moscowdev.github.io/stellarbooks/api/) ? [Published alpha](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.1)
+[Explorer](https://moscowdev.github.io/stellarbooks/) · [SDK](https://www.npmjs.com/package/@stellarbooks-dev/sdk) · [API](https://moscowdev.github.io/stellarbooks/api/) · [Published alpha](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.2)
 
 ## Verify a real exchange
 
@@ -20,7 +20,7 @@ flowchart LR
   F --> H
 ```
 
-Testnet contract `CA3YZOLBZGKP7YDDA2YYRSJ6VYPLEVUAJLLFBJUVPAQF3QKTV3A7WY3A` ? [Published checkpoint](https://stellar.expert/explorer/testnet/tx/14ab10e0055dd98c3a74038b95f61342028858114d046ad4fcebb910f34aed63)
+Testnet contract `CA3YZOLBZGKP7YDDA2YYRSJ6VYPLEVUAJLLFBJUVPAQF3QKTV3A7WY3A` · [Published checkpoint](https://stellar.expert/explorer/testnet/tx/14ab10e0055dd98c3a74038b95f61342028858114d046ad4fcebb910f34aed63)
 
 Use Node 22.13+ and pnpm 11.17.0 from this checkout. No signing key is needed.
 
@@ -35,7 +35,7 @@ Open http://127.0.0.1:4173 and choose **Accounting attestations**. Verify `dist/
 
 ## Quick start
 
-Install the published SDK with `npm install @stellarbooks-dev/sdk@alpha`. The attestation API is prepared for alpha.2. See the [SDK guide](packages/sdk/README.md) and [CLI](packages/cli/README.md).
+Install the published SDK with `npm install @stellarbooks-dev/sdk@alpha`. The attestation API requires 0.1.0-alpha.2 or later. See the [SDK guide](packages/sdk/README.md) and [CLI](packages/cli/README.md).
 
 Run `pnpm run check`, `node explorer/smoke.mjs` and `pnpm run build:pages`. In `contracts/attestation` run `cargo test --locked --lib` and `stellar contract build`. See [verification](docs/VERIFICATION.md), [accounting walkthrough](docs/ACCOUNTING-GUIDE.md), [accounting rules](docs/ACCOUNTING-RULES.md) and [contributing](CONTRIBUTING.md). Include a replay case with accounting changes. Report vulnerabilities through [security guidance](SECURITY.md).
 
