@@ -8,7 +8,7 @@ export interface FactoredInvoice {
   readonly name: 'factored';
   /** Protocol invoice identifier. */
   readonly invoiceId: bigint;
-  /** Public account paid by the escrow. */
+  /** Public account paid by the liquidity pool. */
   readonly merchant: string;
   /** Invoice amount before discount. */
   readonly faceValue: bigint;
@@ -19,18 +19,19 @@ export interface FactoredInvoice {
 }
 
 /** Link a decoded event from a trusted escrow to exactly one booked payout.
- * The caller supplies the original transaction hash and configured asset.
+ * The caller verifies the escrow event and supplies the same transaction hash,
+ * configured liquidity pool (transfer sender) and configured asset.
  * This does not create an additional revenue posting.
  */
 export function matchFactoringPayout(
   report: ReturnType<typeof inspect>,
   invoice: FactoredInvoice | null,
   txHash: string,
-  escrow: string,
+  liquidityPool: string,
   asset: AssetId,
 ) {
   if (
-    !StrKey.isValidContract(escrow) ||
+    !StrKey.isValidContract(liquidityPool) ||
     invoice?.name !== 'factored' ||
     invoice.merchant !== report.wallet ||
     invoice.netPayout <= 0n ||
@@ -43,7 +44,7 @@ export function matchFactoringPayout(
       e.kind === 'transfer' &&
       e.via === 'contract_transfer' &&
       e.direction === 'in' &&
-      e.counterparty === escrow &&
+      e.counterparty === liquidityPool &&
       e.wallet === invoice.merchant &&
       e.source.txHash === txHash &&
       e.amount.asset === asset &&
