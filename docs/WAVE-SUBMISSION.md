@@ -1,28 +1,27 @@
-# Stellar Wave application draft
+# StellarBooks appeal evidence · 31 December 2026
 
-StellarBooks helps Stellar developers trace payments, swaps, fees and supported Soroban transfers from a transaction hash to balanced journal entries. An unexplained change goes to suspense so that a developer can inspect it before assigning business meaning. The [public explorer](https://moscowdev.github.io/stellarbooks/) and TypeScript SDK use public testnet data.
+## Submission draft
 
-## Reviewer walkthrough
+Please reconsider StellarBooks based on a working Soroban accounting workflow. The original review highlighted the absence of a native contract. A publisher can now commit a trial balance generated from real Stellar ledger metadata, and an independent reviewer can detect a one-unit change without transmitting the statement.
 
-1. Follow the [quick start](../README.md#try-the-explorer). Open the exchange example and compare the two assets in the trial balance.
-2. Switch to Soroban. In Events, inspect the transfer direction and source hash, then expand its journal entry. Download the wallet CSV and full JSON.
-3. Select **Review**. Inspect the signed suspense movement for transaction 7 in ledger 5919620. Follow its hash to the original entry and export the exceptions CSV.
-4. Select **Merchant** for a simulated invoice, exchange and network fee. Compare the closing balances and export the journal. Beancount independently checks both the captured exchange and the synthetic merchant export.
-5. Run the [verification steps](VERIFICATION.md) to reproduce the offline corpus, read a 50-ledger testnet interval or watch XLM and a selected trustline together.
+The [Testnet checkpoint](https://stellar.expert/explorer/testnet/tx/14ab10e0055dd98c3a74038b95f61342028858114d046ad4fcebb910f34aed63) records the digest for an exchange with two journal entries. The contract checks publisher authorization and prevents replacement of a recorded period. The SDK and a local production build of the explorer both accepted the original statement and rejected the edited copy. The contract establishes who published the commitment and whether the statement matches. Financial accuracy still requires review.
 
-## Contributor work
+## Receipts and reproducibility
 
-Start with competing invoices in #9. The [contributor guide](../CONTRIBUTING.md) describes setup, acceptance tests and review. Confirm reviewer availability before assigning parallel work.
+- Contract `CA3YZOLBZGKP7YDDA2YYRSJ6VYPLEVUAJLLFBJUVPAQF3QKTV3A7WY3A`
+- Deployment [34775140af25e6021b2d190dc58724d6a7727726ed3335e686fde35f5b1a94a5](https://stellar.expert/explorer/testnet/tx/34775140af25e6021b2d190dc58724d6a7727726ed3335e686fde35f5b1a94a5) at 6539939
+- Publication [14ab10e0055dd98c3a74038b95f61342028858114d046ad4fcebb910f34aed63](https://stellar.expert/explorer/testnet/tx/14ab10e0055dd98c3a74038b95f61342028858114d046ad4fcebb910f34aed63) at 6539975
+- [Publisher, registration, digest, events and replay commands](ATTESTATION.md)
+- [Public explorer](https://moscowdev.github.io/stellarbooks/), [SDK versions](https://www.npmjs.com/package/@stellarbooks-dev/sdk?activeTab=versions) and [GitHub prerelease](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.2).
+- Five Rust unit tests passed. The contract-only target passed `cargo test --locked` on Windows. The patched dependency audit returned no known vulnerabilities. Stellar CLI produced a 3,467-byte WASM. The default suite passed 237 tests with two opt-in cases skipped. The live RPC case passed separately and the PostgreSQL case passed on both 15 and 18. No failed cases remained.
+- Beancount 3.2.3 independently parsed both exports. The captured exchange changed the wallet by -5.0000100 XLM and +3.5768014 USDC. The separate synthetic merchant case ended at 99.9999900 XLM and 75 USDC.
+- Offline corpus of 12 ledgers, 285 transactions, 599 entries, five suspense entries and zero reconciliation mismatches. Lossless gzip reduced ledger files from 4,015,370 to 2,282,374 bytes (43.2%). The original review estimated 3.92 MB.
+- Original review reported 52 commits, seven active days, a single contributor and zero merged PRs. See the implementation PRs for [contract](https://github.com/MoscowDev/stellarbooks/pull/16), [SDK](https://github.com/MoscowDev/stellarbooks/pull/17), [fixtures](https://github.com/MoscowDev/stellarbooks/pull/18), [explorer](https://github.com/MoscowDev/stellarbooks/pull/19) and [release](https://github.com/MoscowDev/stellarbooks/pull/20). These are maintainer changes. No independent review is claimed.
 
-## Issue audit
+## Ninety-second recording
 
-- #1 has first-page sequence mismatch tests and package documentation. #7 has SDK tests and a live explorer workflow. #8 has the Review example, signed export, keyboard navigation and browser checks. All three are closed.
-- #6 is closed with TESTUSD mint and RAIL burn fixtures, replay checks and negative controls.
-- Keep #2, #3 and #4 open for the two-wallet clearing assertions, two-asset statement test and JSON round-trip test.
-- Keep #9 open. The merchant demo matches one invoice. Batch conflicts and competing invoices need separate coverage.
-
-## Appeal checklist
-
-- Address each concern in the rejection notice and check the [maintainer guide](https://docs.drips.network/wave/maintainers/participating-in-a-wave/).
-- Link the reviewed commit, successful CI run and deployed explorer after checking the new examples on the public site.
-- Distinguish public testnet evidence from simulated invoices. Include independent feedback only with permission. This draft makes no adoption claim.
+1. Open the local explorer. Select Exchange and show the fee, XLM and USDC entries, then Trial balance.
+2. Run `node examples/attest.mjs`. Show two entries and the digest beginning 52bfd2e5.
+3. Open the publication receipt above and show Published at 6539975. Explain that this is the recorded publication. For a live signing take, use the fresh deployment instructions in [the demo](ATTESTATION.md) and enter that contract and publisher instead.
+4. In Accounting attestations, look up ledger 5796891. Compare the returned digest, choose statement.json and verify. Choose modified.json and verify again. Show the changed debit and the invalid result.
+5. Close by explaining the limits of publisher identity, Testnet resets and statement scope.

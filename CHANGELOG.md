@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-alpha.2](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.2) - 2026-12-31
+
+- Add publisher-authorized Soroban checkpoints and deterministic Testnet trial statements.
+- Add SDK transaction preparation, optional signing and independent explorer verification.
+- Compress archival captures losslessly and gate Pages on Rust tests and WASM compilation.
+
 ## [0.1.0-alpha.1](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.1) - 2026-12-27
 
 The GitHub archives use the original `@stellarbooks` scope. On 2026-12-29 the SDK, core,
