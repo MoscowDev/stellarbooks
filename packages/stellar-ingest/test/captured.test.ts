@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { Networks } from '@stellar/stellar-sdk';
 import { describe, expect, it } from 'vitest';
@@ -30,9 +31,14 @@ function load(name: string): {
   ledger: LedgerCloseMetaRecord;
   tx: TransactionRecord;
 } {
-  const file = JSON.parse(
-    readFileSync(new URL(`../../../fixtures/data/captured/${name}.json`, import.meta.url), 'utf8'),
-  ) as Captured;
+  const compressed = !name.startsWith('claimable_balance-');
+  const raw = readFileSync(
+    new URL(
+      '../../../fixtures/data/captured/' + name + '.json' + (compressed ? '.gz' : ''),
+      import.meta.url,
+    ),
+  );
+  const file = JSON.parse((compressed ? gunzipSync(raw) : raw).toString('utf8')) as Captured;
   const ledger = decodeLedger(file.ledger.metadataXdr, 'testnet', Networks.TESTNET);
   const tx = ledger.transactions[file.txIndex];
   if (tx === undefined) throw new Error(`Missing transaction ${String(file.txIndex)}`);

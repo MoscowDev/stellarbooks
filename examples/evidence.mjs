@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib';
 import { readFileSync, readdirSync } from 'node:fs';
 import { capture, inspect, toJson } from '../packages/sdk/dist/index.js';
 const dir = new URL('../fixtures/data/', import.meta.url);
@@ -6,7 +7,7 @@ const files = [
   'sac-6467177.json',
   'sac-6453293.json',
   ...readdirSync(new URL('captured/', dir))
-    .filter((f) => f.endsWith('.json'))
+    .filter((f) => /\.json(\.gz)?$/.test(f))
     .sort()
     .map((f) => 'captured/' + f),
 ];
@@ -23,7 +24,10 @@ const timings = [];
 const start = performance.now();
 for (const file of files) {
   const before = performance.now();
-  const ledger = capture(JSON.parse(readFileSync(new URL(file, dir))).ledger.metadataXdr);
+  const raw = readFileSync(new URL(file, dir));
+  const ledger = capture(
+    JSON.parse(file.endsWith('.gz') ? gunzipSync(raw) : raw).ledger.metadataXdr,
+  );
   totals.ledgers++;
   totals.transactions += ledger.transactions.length;
   const wallets = new Set(
