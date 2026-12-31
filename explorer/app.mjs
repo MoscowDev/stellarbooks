@@ -135,7 +135,9 @@ async function load(query, sample) {
   $('#status').textContent = sample
     ? 'Reading captured testnet ledger…'
     : 'Waiting for a testnet ledger to close…';
-  const controls = document.querySelectorAll('button,input');
+  const controls = document.querySelectorAll(
+    'main > section:first-child button, main > section:first-child input, article button',
+  );
   controls.forEach((c) => (c.disabled = true));
   try {
     if (import.meta.env?.PROD && !sample) {
@@ -207,3 +209,59 @@ for (const ext of ['json', 'csv'])
     );
   };
 load({ sample: 'Exchange' }, 'Exchange');
+
+const attestation = () =>
+  import.meta.env?.PROD
+    ? import('../packages/sdk/dist/attestation.js')
+    : import(/* @vite-ignore */ '/attestation.mjs');
+const lookup = $('#lookup'),
+  result = $('#result');
+lookup.oninput = () => {
+  result.textContent = '';
+};
+lookup.onsubmit = async (e) => {
+  e.preventDefault();
+  const { contract, publisher, start, end, statement } = Object.fromEntries(new FormData(lookup));
+  const loc = { contract, publisher, start: Number(start), end: Number(end) };
+  const fields = Array.from(lookup.elements);
+  fields.forEach((el) => (el.disabled = true));
+  result.textContent = 'Reading Testnet checkpoint...';
+  try {
+    const { getCheckpoint, accountingCommitment } = await attestation();
+    const record = await getCheckpoint(loc);
+    if (!record) {
+      result.textContent = 'No checkpoint for this publisher and period.';
+      return;
+    }
+    let message =
+      'Ledgers ' + start + ' to ' + end + ' | Published at ' + record.ledger + '\n' + record.digest;
+    if (statement.name) {
+      if (statement.size > 5000000) throw Error('Choose a statement under 5 MB.');
+      const report = JSON.parse(await statement.text());
+      const valid =
+        report.start === loc.start &&
+        report.end === loc.end &&
+        (await accountingCommitment(report)) === record.digest;
+      message += '\n' + (valid ? 'Valid - statement matches.' : 'Invalid - statement differs.');
+    }
+    result.textContent = message;
+  } catch (err) {
+    result.textContent = 'Could not verify. ' + err.message;
+  } finally {
+    fields.forEach((el) => (el.disabled = false));
+  }
+};
+$('#statement').onclick = async () => {
+  try {
+    const { accountingStatement } = await attestation();
+    const res = await fetch(import.meta.env?.PROD ? './Exchange.json' : '/report?sample=Exchange');
+    const { report } = await res.json();
+    download(
+      JSON.stringify(accountingStatement(report), null, 2),
+      'statement.json',
+      'application/json',
+    );
+  } catch (err) {
+    result.textContent = err.message;
+  }
+};

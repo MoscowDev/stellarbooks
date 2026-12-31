@@ -212,3 +212,28 @@ header a {
   color: #acf4cd;
   font-size: 14px;
 }
+
+#proof {
+  border-top: 1px solid #cedad5;
+  overflow-wrap: anywhere;
+}
+#lookup {
+  align-items: end;
+}
+#lookup label {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+#lookup label:nth-child(-n + 2) {
+  flex-basis: 48%;
+}
+#lookup label:nth-child(5) {
+  flex-basis: 250px;
+}
+#result {
+  white-space: pre-line;
+  font-family: monospace;
+}
+#proof a {
+  color: #10684e;
+}

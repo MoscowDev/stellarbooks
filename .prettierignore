@@ -8,3 +8,4 @@ docs/research/
 docs/adr/
 docs/prior-art.md
 contracts/attestation/target/
+contracts/attestation/test_snapshots/
