@@ -8,13 +8,13 @@ Verify Testnet trial balances with the [Soroban attestation contract](ATTESTATIO
 
 Open these branches in order against the previous branch, starting from main. Retarget each dependent PR to main after its parent merges with commit ancestry preserved.
 
-| Branch                                 | Title and scope                                                               | Validation                                                                |
-| -------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| feat/soroban-attestation-contract      | Require publisher authorization and preserve immutable accounting checkpoints | Five Rust tests, deployed WASM and Testnet receipts                       |
-| feat/accounting-commitment-sdk         | Bind exact trial rows to Testnet periods and gate Pages on Soroban checks     | Three SDK tests, successful RPC replay and unsigned transaction rejection |
-| refactor/ledger-fixtures               | Compress eight archival captures without losing transaction metadata          | Byte comparison and 12-ledger replay                                      |
-| feat/explorer-attestation-verification | Compare local statements against a publisher checkpoint                       | Five samples and original/modified verification in Edge                   |
-| docs/release-readiness                 | Document deployment, prepare SDK alpha.2, fix Windows contract tests and patch glob dependencies                                   | Inspect packed exports and reproduce the verification commands            |
+| Branch                                 | Title and scope                                                                                  | Validation                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| feat/soroban-attestation-contract      | Require publisher authorization and preserve immutable accounting checkpoints                    | Five Rust tests, deployed WASM and Testnet receipts                       |
+| feat/accounting-commitment-sdk         | Bind exact trial rows to Testnet periods and gate Pages on Soroban checks                        | Three SDK tests, successful RPC replay and unsigned transaction rejection |
+| refactor/ledger-fixtures               | Compress eight archival captures without losing transaction metadata                             | Byte comparison and 12-ledger replay                                      |
+| feat/explorer-attestation-verification | Compare local statements against a publisher checkpoint                                          | Five samples and original/modified verification in Edge                   |
+| docs/release-readiness                 | Document deployment, prepare SDK alpha.2, fix Windows contract tests and patch glob dependencies | Inspect packed exports and reproduce the verification commands            |
 
 ## After approval
 

@@ -14,8 +14,9 @@ The [Testnet checkpoint](https://stellar.expert/explorer/testnet/tx/14ab10e0055d
 - [Publisher, registration, digest, events and replay commands](ATTESTATION.md)
 - [Existing public explorer](https://moscowdev.github.io/stellarbooks/), [npm SDK 0.1.0-alpha.1](https://www.npmjs.com/package/@stellarbooks-dev/sdk/v/0.1.0-alpha.1) and [GitHub prerelease](https://github.com/MoscowDev/stellarbooks/releases/tag/v0.1.0-alpha.1). Alpha.2 and the attestation UI were prepared locally. Confirm public availability before claiming deployment of the UI.
 - Five Rust unit tests passed. The contract-only target passed `cargo test --locked` on Windows. The patched dependency audit returned no known vulnerabilities. Stellar CLI produced a 3,467-byte WASM. The default suite passed 237 tests with two opt-in cases skipped. The live RPC case passed separately and the PostgreSQL case passed on both 15 and 18. No failed cases remained.
+- Beancount 3.2.3 independently parsed both exports. The captured exchange changed the wallet by -5.0000100 XLM and +3.5768014 USDC. The separate synthetic merchant case ended at 99.9999900 XLM and 75 USDC.
 - Offline corpus of 12 ledgers, 285 transactions, 599 entries, five suspense entries and zero reconciliation mismatches. Lossless gzip reduced ledger files from 4,015,370 to 2,282,374 bytes (43.2%). The original review estimated 3.92 MB.
-- Original review reported 52 commits, seven active days, a single contributor and zero merged PRs. The local submission branch has 61 commits including release preparation and this evidence. No merged PRs or independent review claimed. Project history remains short.
+- Original review reported 52 commits, seven active days, a single contributor and zero merged PRs. The local submission branch has 62 commits including release preparation and this evidence. No merged PRs or independent review claimed. Project history remains short.
 
 ## Ninety-second recording
 
