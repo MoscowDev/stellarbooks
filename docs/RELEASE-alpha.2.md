@@ -14,7 +14,7 @@ Open these branches in order against the previous branch, starting from main. Re
 | feat/accounting-commitment-sdk         | Bind exact trial rows to Testnet periods and gate Pages on Soroban checks     | Three SDK tests, successful RPC replay and unsigned transaction rejection |
 | refactor/ledger-fixtures               | Compress eight archival captures without losing transaction metadata          | Byte comparison and 12-ledger replay                                      |
 | feat/explorer-attestation-verification | Compare local statements against a publisher checkpoint                       | Five samples and original/modified verification in Edge                   |
-| docs/release-readiness                 | Document deployment and prepare SDK alpha.2                                   | Inspect packed exports and reproduce the verification commands            |
+| docs/release-readiness                 | Document deployment, prepare SDK alpha.2, fix Windows contract tests and patch glob dependencies                                   | Inspect packed exports and reproduce the verification commands            |
 
 ## After approval
 
