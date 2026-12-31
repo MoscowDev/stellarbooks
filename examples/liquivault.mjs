@@ -1,25 +1,28 @@
-// Run after cloning the pinned LiquiVault SDK into dist/liquivault-sdk.
-// Exercise its actual decoder with a synthetic invoice and a matching SAC payout.
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
+import { resolve } from 'node:path';
 import { build } from 'vite';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-import { inspect, matchFactoringPayout } from '../packages/sdk/dist/index.js';
-const revision = '6815196d057bc71940a2ecdb211c8cb728cea9ad';
+import { capture, inspect, matchFactoringPayout } from '../packages/sdk/dist/index.js';
+const revision = '6881f639a266cdd0a10c5a6c3b8f06db54823e00';
+const repo = resolve(process.argv[2] ?? 'dist/LiquiVault');
 assert.equal(
-  execFileSync('git', ['-C', 'dist/liquivault-sdk', 'rev-parse', 'HEAD'], {
+  execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], {
     encoding: 'utf8',
   }).trim(),
   revision,
 );
 const require = createRequire(new URL('../packages/sdk/package.json', import.meta.url));
-const { Contract, nativeToScVal } = require('@stellar/stellar-sdk');
+const { Contract, StrKey, xdr } = require('@stellar/stellar-sdk');
 await build({
   configFile: false,
   build: {
     outDir: 'packages/sdk/node_modules/.compat',
     lib: {
-      entry: 'dist/liquivault-sdk/src/events.ts',
+      entry: resolve(repo, 'liquivault-sdk/src/events.ts'),
       formats: ['es'],
       fileName: () => 'events.mjs',
     },
@@ -27,71 +30,83 @@ await build({
   },
 });
 const { decodeLiquiVaultEvent } = await import('../packages/sdk/node_modules/.compat/events.mjs');
-const wallet = 'GAUAZT3ONH7S66SXB6HLFFV47RSK5SXYB5R3OTHQWR6RJNS4LC7VNTTH';
-const escrow = 'CCS2SLLUZL6NTDK6FJWACLR3ZBO6I6F4C5SUYKF47GHMV576NZS5AXIS';
-const txHash = 'a'.repeat(64);
-const event = {
-  type: 'contract',
-  contractId: new Contract(escrow),
-  inSuccessfulContractCall: true,
-  topic: [
-    nativeToScVal('factored', { type: 'symbol' }),
-    nativeToScVal(42n, { type: 'u64' }),
-    nativeToScVal(wallet, { type: 'address' }),
-  ],
-  value: nativeToScVal([1000n, 970n, 30n].map((n) => nativeToScVal(n, { type: 'i128' }))),
-};
-const invoice = decodeLiquiVaultEvent(event, { factoringEscrow: escrow });
-assert.equal(invoice?.netPayout, 970n);
-const report = inspect(
+
+const deployment = JSON.parse(
+  readFileSync(resolve(repo, 'liquivault-contracts/deployments/testnet.json'), 'utf8'),
+);
+const {
+  contracts,
+  testUsdcAsset,
+  accounts: { merchant },
+} = deployment;
+const { factoringEscrow, liquidityPool } = contracts;
+const { hash, ledger } = deployment.transactions.find((t) => t.step === 'factor-invoice');
+const raw = gunzipSync(
+  readFileSync(new URL('../fixtures/data/liquivault-6434502.xdr.gz', import.meta.url)),
+);
+assert.equal(
+  createHash('sha256').update(raw).digest('hex'),
+  '329269a968310bb731ffeac83454b21f38093090a798d74d8867a5811ad77486',
+);
+const captured = capture(raw.toString('base64'));
+assert.equal(captured.sequence, ledger);
+const tx = captured.transactions.find((t) => t.txHash === hash);
+assert.ok(tx?.successful);
+const meta = xdr.LedgerCloseMeta.fromXdr(raw).value.txProcessing[tx.txIndex];
+assert.equal(meta.result.transactionHash.toXdr('hex'), hash);
+const decoded = meta.txApplyProcessing.value.operations
+  .flatMap((op) => op.events)
+  .filter((e) => e.type.name === 'contract' && e.contractId)
+  .map((e) =>
+    decodeLiquiVaultEvent(
+      {
+        type: 'contract',
+        contractId: new Contract(StrKey.encodeContract(e.contractId.value)),
+        inSuccessfulContractCall: true,
+        topic: e.body.value.topics,
+        value: e.body.value.data,
+      },
+      contracts,
+    ),
+  );
+const invoices = decoded.filter((e) => e?.name === 'factored');
+assert.equal(invoices.length, 1);
+const [invoice] = invoices;
+assert.equal(invoice.merchant, merchant);
+assert.equal(invoice.netPayout, 97856200216n);
+assert.deepEqual(
+  decoded.filter((e) => e?.name === 'allocate'),
   [
     {
-      network: 'testnet',
-      sequence: 1,
-      ledgerCloseTime: '2026-01-01T00:00:00.000Z',
-      transactions: [
-        {
-          txHash,
-          txIndex: 0,
-          feeBump: false,
-          feePayer: wallet,
-          feeCharged: 100n,
-          successful: true,
-          operations: [],
-          deltasComplete: true,
-          deltas: [{ wallet, asset: 'native', deltaUnits: 970n }],
-          contractEvents: [
-            {
-              contractId: 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC',
-              type: 'transfer',
-              from: escrow,
-              to: wallet,
-              asset: 'native',
-              amountUnits: 970n,
-            },
-          ],
-        },
-      ],
+      name: 'allocate',
+      escrow: factoringEscrow,
+      recipient: merchant,
+      principal: invoice.netPayout,
     },
   ],
-  wallet,
 );
-assert.equal(report.matched, true);
-const link = matchFactoringPayout(report, invoice, txHash, escrow, 'native');
-assert.equal(link?.invoiceId, 42n);
+const report = inspect([captured], merchant);
+assert.ok(report.matched);
+assert.equal(report.suspense, 0);
+assert.equal(report.entries.length, 2);
+const asset = 'classic:' + testUsdcAsset;
+const match = (payer, doc = invoice, source = hash, r = report) =>
+  matchFactoringPayout(r, doc, source, payer, asset);
+assert.equal(match(factoringEscrow), null);
+const link = match(liquidityPool);
+assert.equal(link?.invoiceId, 1n);
+assert.equal(match(liquidityPool, { ...invoice, totalDiscount: 1n }), null);
+assert.equal(match(liquidityPool, invoice, 'b'.repeat(64)), null);
 assert.equal(
-  matchFactoringPayout(report, { ...invoice, totalDiscount: 1n }, txHash, escrow, 'native'),
+  match(liquidityPool, invoice, hash, { ...report, events: [...report.events, ...report.events] }),
   null,
 );
-assert.equal(matchFactoringPayout(report, invoice, 'b'.repeat(64), escrow, 'native'), null);
-assert.equal(
-  matchFactoringPayout(
-    { ...report, events: [...report.events, ...report.events] },
-    invoice,
-    txHash,
-    escrow,
-    'native',
-  ),
-  null,
-);
-console.log('LiquiVault invoice 42 matched', link.sourceKey);
+assert.equal(matchFactoringPayout(report, invoice, hash, liquidityPool, 'native'), null);
+console.log({
+  ledger,
+  hash,
+  invoice,
+  link,
+  entries: report.entries.length,
+  suspense: report.suspense,
+});

@@ -33,6 +33,10 @@ pnpm run explorer
 
 Open http://127.0.0.1:4173 and choose **Accounting attestations**. Verify `dist/statement.json`, then `dist/modified.json`. The second differs by one minor unit. [Deployment, serialization and trust model](docs/ATTESTATION.md).
 
+## Reconcile a LiquiVault payout
+
+[Replay invoice 1](docs/INTEGRATIONS.md#liquivault) from Stellar Testnet ledger 6434502. The escrow emitted the invoice event and the pool paid the merchant 9,785.6200216 LVTEST. StellarBooks matched the transfer to one existing posting and accounted for the network fee separately. The replay uses captured public data and requires no signing key.
+
 ## Quick start
 
 Install the published SDK with `npm install @stellarbooks-dev/sdk@alpha`. The attestation API requires 0.1.0-alpha.2 or later. See the [SDK guide](packages/sdk/README.md) and [CLI](packages/cli/README.md).
