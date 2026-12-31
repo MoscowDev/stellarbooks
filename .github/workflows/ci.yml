@@ -10,6 +10,18 @@ permissions:
   contents: read
 
 jobs:
+  soroban:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts/attestation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: rustup target add wasm32v1-none
+      - run: cargo fmt --check
+      - run: cargo test --locked
+      - run: cargo build --locked --release --target wasm32v1-none
+
   check:
     runs-on: ubuntu-latest
     steps:
@@ -26,6 +38,7 @@ jobs:
       - run: pnpm run format:check
       - run: pnpm run test
       - run: node explorer/smoke.mjs
+      - run: node examples/attest.mjs
       - run: node examples/evidence.mjs
       - run: node examples/payment-reference.mjs
       - run: python3 -m pip install beancount==3.2.3
@@ -42,7 +55,7 @@ jobs:
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [check, postgres, audit]
+    needs: [check, postgres, audit, soroban]
     runs-on: ubuntu-latest
     permissions:
       pages: write

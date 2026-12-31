@@ -1,4 +1,4 @@
-/** Read-only Stellar testnet accounting.
+/** Stellar Testnet accounting with optional explicit checkpoint publication.
  * @packageDocumentation
  */
 import { Asset, StrKey, Networks, rpc, Keypair, xdr } from '@stellar/stellar-sdk';
@@ -251,3 +251,4 @@ export function verifyIssued(
   const difference = expected === null || closing.units === null ? null : expected - closing.units;
   return { opening, closing, expected, difference, matched: difference === 0n };
 }
+export * from './attestation.js';
