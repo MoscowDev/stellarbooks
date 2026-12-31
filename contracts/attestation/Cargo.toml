@@ -5,7 +5,7 @@ edition = "2021"
 publish = false
 
 [lib]
-crate-type = ["cdylib", "rlib"]
+crate-type = ["cdylib"]
 
 [dependencies]
 soroban-sdk = "=25.3.2"
@@ -23,4 +23,3 @@ panic = "abort"
 
 [profile.dev]
 debug = 0
-
