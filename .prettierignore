@@ -7,3 +7,4 @@ fixtures/
 docs/research/
 docs/adr/
 docs/prior-art.md
+contracts/attestation/target/
