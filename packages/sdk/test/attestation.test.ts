@@ -21,6 +21,7 @@ const statement = accountingStatement(report);
 it('commits the captured trial balance without mutating row order', async () => {
   expect(report.matched).toBe(true);
   const digest = await accountingCommitment(statement);
+  expect(digest).toBe('52bfd2e5e5a6d84104503da5ff1eae227b84210e2e0eda277539d11880e6aa80');
   expect(digest).toBe(createHash('sha256').update(canonicalStatement(statement)).digest('hex'));
   const { wallet, start, end, trial } = statement;
   expect(await accountingCommitment({ trial: [...trial].reverse(), end, start, wallet })).toBe(

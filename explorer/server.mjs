@@ -21,11 +21,12 @@ const assets = new Map([
   ['/app.mjs', ['text/javascript', 'app.mjs']],
   ['/style.css', ['text/css', 'style.css']],
 ]);
+let bundle;
 let busy = false;
 export const server = createServer(async (req, res) => {
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+    "default-src 'self'; connect-src 'self' https://soroban-testnet.stellar.org; frame-ancestors 'none'; base-uri 'none'",
   );
   res.setHeader('Cache-Control', 'no-store');
   const send = (status, mime, data) => {
@@ -34,6 +35,18 @@ export const server = createServer(async (req, res) => {
   };
   try {
     const { pathname, searchParams } = new URL(req.url, 'http://localhost');
+    if (pathname === '/attestation.mjs' && req.method === 'GET') {
+      const { build } = await import('vite');
+      bundle ??= await build({
+        configFile: false,
+        build: {
+          write: false,
+          lib: { entry: 'packages/sdk/dist/attestation.js', formats: ['es'] },
+          rolldownOptions: { output: { codeSplitting: false } },
+        },
+      });
+      return send(200, 'text/javascript', bundle[0].output[0].code);
+    }
     if (req.method === 'GET' && assets.has(pathname)) {
       const [mime, file] = assets.get(pathname);
       return send(200, mime, read(file));
